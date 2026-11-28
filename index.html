@@ -130,19 +130,17 @@
     }
 
     .sync-badge {
-      font-family: 'Jua', sans-serif;
-      font-size: 11px;
-      padding: 4px 9px;
+      font-size: 16px;
+      padding: 4px 8px;
       border-radius: 12px;
-      border: 1.5px dashed var(--stitch-mint);
-      background: #f3fcf5;
+      border: none;
+      background: transparent;
       color: #2e8b57;
       cursor: pointer;
+      line-height: 1;
     }
     .sync-badge.offline {
-      border-color: #cccccc;
-      background: #f7f7f7;
-      color: #888888;
+      color: #d64545;
     }
 
     .icon-btn {
@@ -777,10 +775,10 @@
     <!-- 상단 영역: 제목(은우의 공부), 설정 아이콘(팝업), 오늘의 영어단어(단어·뜻만 간단하게) -->
     <header>
       <div class="header-top">
-        <h1 class="app-title">🐱 <span id="headerTitleText">은우의 공부</span></h1>
+        <h1 class="app-title"><span id="headerTitleText">은우의 공부</span></h1>
         <div class="header-actions">
-          <button id="streakTopBadge" class="streak-badge" onclick="switchTab('reward')" title="이달의 실천 기록 보기">🔥 연속 실천 0일</button>
-          <button id="syncStatusBtn" class="sync-badge offline" onclick="pullFromGoogleSheet()" title="구글시트 동기화">☁️ 로컬모드</button>
+          <button id="streakTopBadge" class="streak-badge" onclick="switchTab('reward')" title="이달의 실천 기록 보기">🔥 연속 0일</button>
+          <button id="syncStatusBtn" class="sync-badge offline" onclick="pullFromGoogleSheet()" title="구글시트 동기화 상태">🔴</button>
           <button class="icon-btn" onclick="openSettingsPopup()" title="설정 팝업">⚙️</button>
         </div>
       </div>
@@ -1089,13 +1087,7 @@
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxnKilCFZXHJ5qj0JgPX_9aXVz8hLERgbja1SXUhWzIS7O-aOyIAPtI7t9BcrtWGd2L/exec";
     const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
-    const PRAISE_MESSAGES = [
-      { emoji: '🎉', text: '온유 최고야! 하나 해냈구나!' },
-      { emoji: '🌟', text: '꾸준히 해내는 모습이 멋져!' },
-      { emoji: '🐰', text: '목표에 한 걸음 더 가까워졌어!' },
-      { emoji: '🏆', text: '꾸준함이 실력이 되는 중이야!' },
-      { emoji: '💖', text: '스스로 해낸 오늘, 정말 잘했어!' }
-    ];
+    const PRAISE_WORDS = ['Awesome!', 'Brilliant!', 'Excellent!', 'Amazing!', 'Great!'];
 
     // 웹 자동 수집용 기본 단어 풀 (외부 사전 API 실패 시에도 즉시 fallback)
     const CURATED_WEB_WORDS = [
@@ -1206,7 +1198,7 @@
 
     function updateSyncBadge(statusText, isOnline) {
       const badge = document.getElementById('syncStatusBtn');
-      badge.textContent = statusText;
+      badge.textContent = isOnline ? '🟢' : '🔴';
       badge.classList.toggle('offline', !isOnline);
     }
 
@@ -1234,7 +1226,7 @@
       document.getElementById('popupTitleInput').value = appState.title;
       document.getElementById('popupAutoWordInput').checked = !!appState.autoFetchWord;
       document.getElementById('gasUrlInput').value = appState.gasUrl || '';
-      updateSyncBadge(appState.gasUrl ? '☁️ 시트연동' : '☁️ 로컬모드', !!appState.gasUrl);
+      updateSyncBadge('', !!appState.gasUrl);
     }
 
     // 1. 오늘의 영단어 웹 자동 수집 (단어, 뜻만 간단하게 표시)
@@ -1506,7 +1498,6 @@
         }));
       }
 
-      // 학습 진도 항목을 할 일에 자동 추가
       const todoList = appState.todosByDate[dateStr];
       appState.progress.forEach((p, idx) => {
         const unit = p.type === '강의' ? '강' : '쪽';
@@ -1691,9 +1682,9 @@
 
     let praiseTimer = null;
     function showPraisePopup() {
-      const pick = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
-      document.getElementById('praiseEmoji').textContent = pick.emoji;
-      document.getElementById('praiseText').textContent = pick.text;
+      const word = PRAISE_WORDS[Math.floor(Math.random() * PRAISE_WORDS.length)];
+      document.getElementById('praiseEmoji').textContent = '';
+      document.getElementById('praiseText').textContent = word;
       const popup = document.getElementById('praisePopup');
       popup.classList.add('show');
       if (praiseTimer) clearTimeout(praiseTimer);
@@ -1964,16 +1955,16 @@
     async function postToGoogleSheet(action, payload) {
       if (!appState.gasUrl) return;
       try {
-        updateSyncBadge('⏳ 저장중...', true);
+        updateSyncBadge('', true);
         await fetch(appState.gasUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, payload })
         });
-        setTimeout(() => updateSyncBadge('☁️ 전송요청', true), 600);
+        setTimeout(() => updateSyncBadge('', true), 600);
       } catch (e) {
-        updateSyncBadge('⚠️ 연결확인', false);
+        updateSyncBadge('', false);
       }
     }
 
@@ -1983,7 +1974,7 @@
         return;
       }
       try {
-        updateSyncBadge('🔄 불러오는중...', true);
+        updateSyncBadge('', true);
         const res = await fetch(appState.gasUrl + '?action=getAll&t=' + Date.now());
         const data = await res.json();
 
@@ -2009,10 +2000,10 @@
           renderAdminRoutines();
         }
         saveState();
-        updateSyncBadge('☁️ 최신상태', true);
+        updateSyncBadge('', true);
         if (!silent) alert('구글시트에서 최신 데이터를 불러왔어요!');
       } catch (e) {
-        updateSyncBadge('⚠️ 불러오기실패', false);
+        updateSyncBadge('', false);
         if (!silent) alert('구글시트 데이터를 불러오지 못했습니다. 웹앱 배포 권한을 확인해 주세요.');
       }
     }
@@ -2065,7 +2056,7 @@
 
       const topBadge = document.getElementById('streakTopBadge');
       if (topBadge) {
-        topBadge.textContent = `🔥 연속 실천 ${info.streak}일`;
+        topBadge.textContent = `🔥 연속 ${info.streak}일`;
       }
 
       const monthBadge = document.getElementById('rewardMonthBadge');
