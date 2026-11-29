@@ -80,7 +80,7 @@
 
     /* 상단 헤더 */
     header {
-      padding: calc(14px + var(--safe-top)) 18px 10px 18px;
+      padding: calc(12px + var(--safe-top)) 18px 8px 18px;
       background-color: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -93,7 +93,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .app-title {
@@ -118,7 +118,7 @@
       font-size: 13px;
       padding: 5px 11px;
       border-radius: 14px;
-      border: 2px dashed #ff9f1c;
+      border: none;
       background: linear-gradient(135deg, #fff4d6 0%, #ffe5ec 100%);
       color: #d9480f;
       cursor: pointer;
@@ -144,8 +144,8 @@
     }
 
     .icon-btn {
-      background: #fff5f7;
-      border: 2px dashed var(--stitch-pink);
+      background: #fff0f3;
+      border: none;
       border-radius: 50%;
       width: 40px;
       height: 40px;
@@ -158,51 +158,88 @@
     }
     .icon-btn:active { transform: scale(0.9); }
 
-    /* 오늘의 영어단어 카드 (단어, 뜻만 간단하게) */
+    /* 오늘의 영어단어 카드 (아이콘 + 단어·뜻 한 줄) */
     .word-card {
       background: linear-gradient(135deg, #fff9ec 0%, #fff3f6 100%);
-      border: 2.5px dashed var(--stitch-yellow);
-      border-radius: 18px;
-      padding: 10px 14px;
+      border: none;
+      border-radius: 14px;
+      padding: 5px 8px 5px 6px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      min-height: 38px;
     }
     .word-badge {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 50%;
       background-color: var(--stitch-yellow);
       color: #5a4200;
-      font-family: 'Jua', sans-serif;
-      font-size: 12px;
-      padding: 4px 9px;
-      border-radius: 12px;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .word-badge svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .word-content {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
-      justify-content: center;
-      flex-wrap: wrap;
+      min-width: 0;
+      flex-wrap: nowrap;
     }
     .word-en {
       font-family: 'Jua', sans-serif;
-      font-size: 20px;
+      font-size: 17px;
       color: #2b5876;
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 55%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .word-ko {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: bold;
       color: #555555;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .word-next-btn {
-      background: none;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.75);
       border: none;
-      font-size: 17px;
+      border-radius: 50%;
+      color: #6b7280;
       cursor: pointer;
-      padding: 4px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .word-next-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .word-next-btn:active { transform: scale(0.88); }
 
     /* 메인 콘텐츠 */
     main {
@@ -264,11 +301,11 @@
     .date-input {
       font-family: 'Jua', sans-serif;
       font-size: 15px;
-      border: 2px dashed var(--stitch-blue);
+      border: none;
       border-radius: 14px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       color: #2b5876;
-      background: #f7fbff;
+      background: #eaf5ff;
       outline: none;
       -webkit-appearance: none;
     }
@@ -282,8 +319,8 @@
       flex: 1;
       padding: 7px 0;
       border-radius: 14px;
-      border: 2px dashed #dcdcdc;
-      background: #ffffff;
+      border: none;
+      background: #f3f4f6;
       font-family: 'Jua', sans-serif;
       font-size: 14px;
       color: #777777;
@@ -292,8 +329,7 @@
       transition: all 0.15s;
     }
     .day-pill.active {
-      border-color: var(--stitch-blue);
-      background-color: #e8f5fe;
+      background-color: #d3ebfd;
       color: #1d70b8;
     }
 
@@ -303,7 +339,7 @@
       font-size: 14px;
       padding: 8px 13px;
       border-radius: 15px;
-      border: 2px dashed #ffffff;
+      border: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -318,9 +354,9 @@
     .btn-yellow { background-color: var(--stitch-yellow); color: #5a4200; }
     .btn-purple { background-color: var(--stitch-purple); color: #fff; }
     .btn-outline {
-      background-color: #fff;
+      background-color: #f1f3f5;
       color: #666;
-      border: 2px dashed #cccccc;
+      border: none;
       box-shadow: none;
     }
 
@@ -339,13 +375,12 @@
       justify-content: space-between;
       padding: 12px 14px;
       border-radius: 18px;
-      border: 2px dashed var(--stitch-mint);
-      background-color: #fcfffd;
+      border: none;
+      background-color: #f1faf4;
       gap: 10px;
     }
     .todo-item.done {
-      background-color: #f7f7f7;
-      border-color: #d0d0d0;
+      background-color: #f4f4f4;
     }
     .todo-left {
       display: flex;
@@ -396,12 +431,37 @@
     }
     .todo-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
+    .icon-action {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 9px;
+      background: #eef1f4;
+      color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s, background-color 0.15s;
+    }
+    .icon-action svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .icon-action:active { transform: scale(0.88); }
+    .icon-action.danger { color: #e5484d; background: #fdeeee; }
     .mini-btn {
-      background: #fff;
-      border: 1.5px dashed #ccc;
+      background: #f1f3f5;
+      border: none;
       border-radius: 10px;
       padding: 5px 8px;
       font-size: 12px;
@@ -415,8 +475,8 @@
       margin-bottom: 12px;
       padding: 12px 14px;
       border-radius: 18px;
-      border: 2px dashed var(--stitch-blue);
-      background: #f9fcff;
+      border: none;
+      background: #f1f8ff;
     }
     .progress-top {
       display: flex;
@@ -465,7 +525,7 @@
       justify-content: space-between;
       align-items: center;
       background: linear-gradient(135deg, #fff9ec 0%, #fff0f5 100%);
-      border: 2px dashed var(--stitch-pink);
+      border: none;
       border-radius: 18px;
       padding: 12px 14px;
       margin-bottom: 14px;
@@ -481,17 +541,17 @@
       font-family: 'Jua', sans-serif;
       font-size: 14px;
       color: #555555;
-      background: #ffffff;
+      background: #eaf5ff;
       padding: 4px 10px;
       border-radius: 12px;
-      border: 1.5px dashed var(--stitch-blue);
+      border: none;
     }
     .zigzag-map {
       position: relative;
       padding: 10px 8px 18px 8px;
       background: linear-gradient(180deg, #f7fbff 0%, #fffdf5 55%, #fff5f8 100%);
       border-radius: 20px;
-      border: 2px dashed var(--stitch-mint);
+      border: none;
     }
     .zigzag-row {
       display: flex;
@@ -508,8 +568,8 @@
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      border: 2.5px dashed #cccccc;
-      background: #ffffff;
+      border: none;
+      background: #eceff2;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -522,8 +582,6 @@
       flex-shrink: 0;
     }
     .zigzag-node.cleared {
-      border-style: solid;
-      border-color: #ff6b8b;
       background: linear-gradient(135deg, #ffe3e3 0%, #fff3bf 100%);
       color: #c92a2a;
     }
@@ -537,29 +595,36 @@
     .zigzag-connector {
       width: 14px;
       height: 3px;
-      border-top: 2.5px dashed #d0d7de;
+      border-radius: 3px;
+      background: #dde3e8;
       flex-shrink: 0;
     }
     .zigzag-connector.active {
-      border-top-style: solid;
-      border-top-color: #ff8fa3;
+      background: #ff8fa3;
     }
 
     /* 시험·과제 일정 */
     .section-subtitle { margin: 4px 0 0; color: #777; font-size: 12px; line-height: 1.5; }
     .exam-filter-row { display:flex; gap:7px; overflow-x:auto; padding:2px 0 12px; }
-    .exam-filter { border:1.5px dashed #e5b84d; background:#fff; color:#755b20; border-radius:999px; padding:7px 13px; font:13px 'Jua',sans-serif; white-space:nowrap; }
-    .exam-filter.active { background:#ffe7a3; border-style:solid; color:#654800; }
-    .exam-task-card { border:1.8px dashed #f0c96d; border-radius:16px; padding:12px 13px; background:#fffdf7; margin:0 0 10px; }
+    .exam-filter { border:none; background:#f3f4f6; color:#666; border-radius:999px; padding:7px 13px; font:13px 'Jua',sans-serif; white-space:nowrap; }
+    .exam-filter.active { background:#ffe19a; color:#654800; }
+    .exam-filter[data-filter="시험"].active { background:#ffd3db; color:#b0254a; }
+    .exam-filter[data-filter="수행평가"].active { background:#cfe9fd; color:#1d70b8; }
+    .exam-filter[data-filter="과제"].active { background:#cdeed6; color:#2e8b57; }
+    .exam-list { display:flex; flex-direction:column; gap:10px; }
+    .exam-task-card { --c-bg:#fff8e6; --c-badge:#ffe19a; --c-text:#795a13; border:none; border-radius:18px; padding:12px 14px; background:var(--c-bg); margin:0; }
+    .exam-task-card.type-exam { --c-bg:#fff2f4; --c-badge:#ffd3db; --c-text:#b0254a; }
+    .exam-task-card.type-perf { --c-bg:#f1f8ff; --c-badge:#cfe9fd; --c-text:#1d70b8; }
+    .exam-task-card.type-task { --c-bg:#f1faf4; --c-badge:#cdeed6; --c-text:#2e8b57; }
     .exam-task-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
-    .exam-task-type { display:inline-flex; padding:3px 8px; border-radius:8px; background:#fff0c2; color:#795a13; font:12px 'Jua',sans-serif; }
-    .exam-task-date { color:#8a6a26; font-size:12px; text-align:right; }
+    .exam-task-type { display:inline-flex; padding:3px 9px; border-radius:8px; background:var(--c-badge); color:var(--c-text); font:12px 'Jua',sans-serif; }
+    .exam-task-date { color:var(--c-text); font-size:12px; text-align:right; }
     .exam-task-title { font:17px 'Jua',sans-serif; color:#333; margin:3px 0 5px; overflow-wrap:anywhere; }
     .exam-task-meta { color:#777; font-size:12px; margin-bottom:5px; }
     .exam-task-memo { color:#555; font-size:13px; white-space:pre-wrap; line-height:1.5; }
     .exam-task-actions { display:flex; justify-content:flex-end; gap:5px; margin-top:9px; }
     .exam-empty { text-align:center; padding:24px 12px; color:#888; font-size:13px; }
-    .exam-status { font:12px 'Jua',sans-serif; border-radius:8px; padding:4px 8px; background:#f1f1f1; color:#666; }
+    .exam-status { font:12px 'Jua',sans-serif; border-radius:8px; padding:3px 8px; background:rgba(255,255,255,0.8); color:#666; }
     .exam-status.ready { background:#e8f4ff; color:#3476a8; }
     .exam-status.done { background:#e6f7ed; color:#2e8b57; }
 
@@ -570,15 +635,14 @@
       align-items: center;
       padding: 12px 14px;
       border-radius: 18px;
-      border: 2px dashed var(--stitch-yellow);
-      background: #fffdf5;
+      border: none;
+      background: #fff8e6;
       margin-bottom: 10px;
       gap: 10px;
     }
     .alarm-card.disabled {
       opacity: 0.55;
-      border-color: #cccccc;
-      background: #f8f8f8;
+      background: #f4f4f4;
     }
     .alarm-time-badge {
       font-family: 'Jua', sans-serif;
@@ -619,7 +683,7 @@
       border-top-right-radius: 22px;
       display: flex;
       justify-content: space-around;
-      padding: 8px 6px calc(10px + var(--safe-bottom)) 6px;
+      padding: 6px 8px calc(6px + var(--safe-bottom)) 8px;
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
       z-index: 30;
       transform: translateY(0);
@@ -637,21 +701,37 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      justify-content: center;
       font-family: 'Jua', sans-serif;
-      font-size: 12px;
-      color: #888888;
+      font-size: clamp(12.5px, 3.7vw, 15px);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      color: #9a9a9a;
       cursor: pointer;
-      padding: 5px 8px;
-      border-radius: 14px;
+      padding: 11px 2px 8px;
+      margin: 0 2px;
+      border-radius: 16px;
       flex: 1;
+      min-width: 0;
+      transition: color 0.18s ease, background-color 0.18s ease;
     }
-    .nav-item .nav-icon {
-      font-size: 20px;
+    /* 선택된 탭 아래에 나타나는 작은 막대 */
+    .nav-item::after {
+      content: '';
+      width: 16px;
+      height: 3px;
+      margin-top: 5px;
+      border-radius: 3px;
+      background: transparent;
+      transition: background-color 0.18s ease, width 0.18s ease;
     }
     .nav-item.active {
       color: #ff6b8b;
       background-color: #fff2f5;
+    }
+    .nav-item.active::after {
+      width: 22px;
+      background: #ff6b8b;
     }
 
     /* 모달 팝업 */
@@ -709,12 +789,13 @@
       font-size: 16px;
       padding: 9px 12px;
       border-radius: 14px;
-      border: 2px dashed #cccccc;
+      border: none;
       outline: none;
-      background: #ffffff;
+      background: #f4f5f7;
     }
     .form-control:focus {
-      border-color: var(--stitch-purple);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px var(--stitch-purple);
     }
 
     /* 칭찬 팝업 */
@@ -722,34 +803,49 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.8);
-      background: linear-gradient(135deg, #fff6b7 0%, #ffcfd2 100%);
-      border: 3.5px dashed #ff6b8b;
-      border-radius: 28px;
-      padding: 24px 28px;
+      transform: translate(-50%, -46%) scale(0.92);
+      background: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 22px 26px 20px;
       text-align: center;
       z-index: 100;
-      box-shadow: 0 12px 32px rgba(255, 107, 139, 0.3);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      width: 82%;
-      max-width: 320px;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+      width: 78%;
+      max-width: 280px;
     }
     .praise-popup.show {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
     }
     .praise-emoji {
-      font-size: 46px;
-      display: block;
-      margin-bottom: 8px;
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #e6f7ed;
+      color: #2e9e5b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .praise-emoji svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .praise-text {
       font-family: 'Jua', sans-serif;
-      font-size: 21px;
-      color: #d6336c;
-      line-height: 1.4;
+      font-size: 22px;
+      color: #333333;
+      line-height: 1.3;
     }
 
     .switch-row {
@@ -760,7 +856,7 @@
     }
     .ios-tip-box {
       background: #fff9ec;
-      border: 2px dashed var(--stitch-yellow);
+      border: none;
       border-radius: 16px;
       padding: 12px;
       font-size: 13px;
@@ -785,13 +881,14 @@
 
       <!-- 오늘의 영어단어 (단어, 뜻만 간단히 + 웹 자동 수집 버튼) -->
       <div class="word-card">
-        <span class="word-badge">오늘의 영단어</span>
+        <span class="word-badge" title="오늘의 영단어"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg></span>
         <div class="word-content">
           <span class="word-en" id="todayWordEn">diligent</span>
           <span class="word-ko" id="todayWordKo">부지런한, 성실한</span>
         </div>
-        <button class="word-next-btn" onclick="nextWord()" title="다음 단어">▶</button>
-        <button class="word-next-btn" onclick="fetchWebWordAuto(false)" title="웹에서 새 영단어 자동 수집">🌐</button>
+        <button class="word-next-btn" onclick="openNaverDict()" title="네이버 사전에서 보기" aria-label="네이버 사전에서 보기"><svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2Z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7Z"/></svg></button>
+        <button class="word-next-btn" onclick="nextWord()" title="다음 단어" aria-label="다음 단어"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="word-next-btn" onclick="fetchWebWordAuto(false)" title="웹에서 새 영단어 자동 수집" aria-label="웹에서 새 영단어 수집"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></button>
       </div>
     </header>
 
@@ -869,8 +966,8 @@
             <button class="exam-filter" data-filter="수행평가" onclick="setExamFilter('수행평가')">수행평가</button>
             <button class="exam-filter" data-filter="과제" onclick="setExamFilter('과제')">과제</button>
           </div>
-          <div id="examTaskList"></div>
         </div>
+        <div id="examTaskList" class="exam-list"></div>
       </section>
 
       <!-- 이달의 실천 기록 -->
@@ -901,24 +998,24 @@
     <!-- 하단 탭 -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="checklist" onclick="switchTab('checklist')">
-        <span class="nav-icon">☑️</span><span>할 일</span>
+        <span class="nav-label">할 일</span>
       </button>
       <button class="nav-item" data-tab="progress" onclick="switchTab('progress')">
-        <span class="nav-icon">📚</span><span>학습 진도</span>
+        <span class="nav-label">학습 진도</span>
       </button>
       <button class="nav-item" data-tab="exams" onclick="switchTab('exams')">
-        <span class="nav-icon">🗓️</span><span>시험·과제</span>
+        <span class="nav-label">시험·과제</span>
       </button>
       <button class="nav-item" data-tab="reward" onclick="switchTab('reward')">
-        <span class="nav-icon">🌷</span><span>이달의 실천</span>
+        <span class="nav-label">이달의 실천</span>
       </button>
     </nav>
   </div>
 
   <!-- 칭찬 팝업 (체크 시 등장 후 자동 소멸) -->
   <div id="praisePopup" class="praise-popup">
-    <span class="praise-emoji" id="praiseEmoji">🎉</span>
-    <div class="praise-text" id="praiseText">온유 최고야! 정말 멋져!</div>
+    <div class="praise-emoji"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="praise-text" id="praiseText">Great!</div>
   </div>
 
   <!-- 상단 설정 아이콘 팝업 모달 (전체 설정 통합) -->
@@ -937,7 +1034,7 @@
         </div>
       </div>
 
-      <hr style="border:none; border-top:2px dashed #e5d4ed; margin:12px 0;" />
+      <hr style="border:none; border-top:1.5px solid #eee4f2; margin:12px 0;" />
 
       <div class="form-group">
         <label>🌐 오늘의 영단어 웹 자동 수집</label>
@@ -953,7 +1050,7 @@
         </div>
       </div>
 
-      <hr style="border:none; border-top:2px dashed #e5d4ed; margin:12px 0;" />
+      <hr style="border:none; border-top:1.5px solid #eee4f2; margin:12px 0;" />
 
       <div class="form-group">
         <label>📅 요일별 기본 학습 계획 관리</label>
@@ -974,7 +1071,7 @@
         <ul class="todo-list" id="adminRoutineList" style="margin-top:8px;"></ul>
       </div>
 
-      <hr style="border:none; border-top:2px dashed #e5d4ed; margin:12px 0;" />
+      <hr style="border:none; border-top:1.5px solid #eee4f2; margin:12px 0;" />
 
       <div class="form-group">
         <label>📊 구글시트 Apps Script 웹앱 URL</label>
@@ -1578,8 +1675,8 @@
             </div>
           </div>
           <div class="todo-actions">
-            <button class="mini-btn" onclick="openTodoModal('${item.id}')">수정</button>
-            <button class="mini-btn" onclick="deleteTodo('${item.id}')">삭제</button>
+            <button class="icon-action" title="수정" aria-label="수정" onclick="openTodoModal('${item.id}')"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+            <button class="icon-action danger" title="삭제" aria-label="삭제" onclick="deleteTodo('${item.id}')"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>
           </div>
         `;
         ul.appendChild(li);
@@ -1680,10 +1777,19 @@
       renderRewardAndStreak();
     }
 
+    // 오늘의 영단어를 네이버 영어사전에서 열기
+    function openNaverDict() {
+      const el = document.getElementById('todayWordEn');
+      const word = el ? el.textContent.trim() : '';
+      if (!word) return;
+      const url = 'https://en.dict.naver.com/#/search?query=' + encodeURIComponent(word);
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) location.href = url;
+    }
+
     let praiseTimer = null;
     function showPraisePopup() {
       const word = PRAISE_WORDS[Math.floor(Math.random() * PRAISE_WORDS.length)];
-      document.getElementById('praiseEmoji').textContent = '';
       document.getElementById('praiseText').textContent = word;
       const popup = document.getElementById('praisePopup');
       popup.classList.add('show');
@@ -1871,17 +1977,19 @@
       const items = (appState.examTasks || [])
         .filter(item => currentExamFilter === 'all' || item.type === currentExamFilter)
         .slice()
-        .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+        .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99')
+          || String(a.createdAt || a.id || '').localeCompare(String(b.createdAt || b.id || '')));
       if (!items.length) {
-        wrap.innerHTML = '<div class="exam-empty">등록된 일정이 없어요.<br>시험이나 과제 일정을 추가해 보세요.</div>';
+        wrap.innerHTML = '<div class="exam-empty stitch-box stitch-yellow">등록된 일정이 없어요.<br>시험이나 과제 일정을 추가해 보세요.</div>';
         return;
       }
       wrap.innerHTML = items.map(item => {
         const days = getDaysUntil(item.date);
         const dday = days === null ? '' : days === 0 ? 'D-Day' : days > 0 ? `D-${days}` : `D+${Math.abs(days)}`;
         const statusClass = item.status === '완료' ? 'done' : item.status === '준비 중' ? 'ready' : '';
+        const typeClass = item.type === '시험' ? 'type-exam' : item.type === '수행평가' ? 'type-perf' : 'type-task';
         return `
-          <article class="exam-task-card">
+          <article class="exam-task-card ${typeClass}">
             <div class="exam-task-top">
               <span class="exam-task-type">${escapeHtml(item.type || '과제')}</span>
               <span class="exam-task-date">${escapeHtml(formatExamDate(item.date))}${dday ? ` · ${dday}` : ''}</span>
