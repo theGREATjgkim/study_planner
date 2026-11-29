@@ -114,7 +114,6 @@
       gap: 8px;
     }
 
-
     .streak-badge {
       font-family: 'Jua', sans-serif;
       font-size: 13px;
@@ -160,7 +159,7 @@
     }
     .icon-btn:active { transform: scale(0.9); }
 
-    /* 오늘의 영어단어 카드 (아이콘 + 단어·뜻 한 줄) */
+    /* 오늘의 영어단어 카드 */
     .word-card {
       background: linear-gradient(135deg, #fff9ec 0%, #fff3f6 100%);
       border: none;
@@ -530,7 +529,6 @@
       gap: 6px;
     }
 
-
     /* 월간 실천 기록 */
     .reward-summary-box {
       display: flex;
@@ -661,47 +659,6 @@
     .exam-status.ready { background:#e8f4ff; color:#3476a8; }
     .exam-status.done { background:#e6f7ed; color:#2e8b57; }
 
-    /* 기존 알림 스타일은 레거시 데이터 호환용 */
-    .alarm-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 14px;
-      border-radius: 18px;
-      border: none;
-      background: #fff8e6;
-      margin-bottom: 10px;
-      gap: 10px;
-    }
-    .alarm-card.disabled {
-      opacity: 0.55;
-      background: #f4f4f4;
-    }
-    .alarm-time-badge {
-      font-family: 'Jua', sans-serif;
-      font-size: 18px;
-      color: #b45309;
-      background: #fef3c7;
-      padding: 5px 10px;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-    .alarm-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .alarm-label {
-      font-family: 'Jua', sans-serif;
-      font-size: 15px;
-      color: #333;
-    }
-    .alarm-msg {
-      font-size: 13px;
-      color: #666;
-    }
-
     /* 하단 4개 탭 바 */
     nav.bottom-nav {
       position: fixed;
@@ -748,7 +705,6 @@
       min-width: 0;
       transition: color 0.18s ease, background-color 0.18s ease;
     }
-    /* 선택된 탭 아래에 나타나는 작은 막대 */
     .nav-item::after {
       content: '';
       width: 16px;
@@ -903,32 +859,22 @@
       align-items: center;
       padding: 8px 0;
     }
-    .ios-tip-box {
-      background: #fff9ec;
-      border: none;
-      border-radius: 16px;
-      padding: 12px;
-      font-size: 13px;
-      color: #5a4200;
-      line-height: 1.5;
-      margin-top: 12px;
-    }
   </style>
 </head>
 <body>
   <div class="app-container">
-    <!-- 상단 영역: 제목(은우의 공부), 설정 아이콘(팝업), 오늘의 영어단어(단어·뜻만 간단하게) -->
+    <!-- 상단 영역 -->
     <header>
       <div class="header-top">
         <h1 class="app-title"><span id="headerTitleText">은우의 공부</span></h1>
         <div class="header-actions">
           <button id="streakTopBadge" class="streak-badge" onclick="switchTab('reward')" title="이달의 실천 기록 보기">🔥 연속 0일</button>
-          <button id="syncStatusBtn" class="sync-badge offline" onclick="pullFromGoogleSheet()" title="구글시트 동기화 상태">🔴</button>
+          <button id="syncStatusBtn" class="sync-badge offline" onclick="pullFromGoogleSheet(false)" title="구글시트 동기화 상태 (터치 시 즉시 불러오기)">🔴</button>
           <button class="icon-btn" onclick="openSettingsPopup()" title="설정 팝업">⚙️</button>
         </div>
       </div>
 
-      <!-- 오늘의 영어단어 (단어, 뜻만 간단히 + 웹 자동 수집 버튼) -->
+      <!-- 오늘의 영어단어 -->
       <div class="word-card" onclick="nextWord()" title="터치하면 다음 단어">
         <span class="word-badge" title="오늘의 영단어"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg></span>
         <div class="word-content">
@@ -973,7 +919,7 @@
         <ul class="todo-list" id="todoList"></ul>
       </section>
 
-      <!-- 2. 학습 진도 탭 (강의별, 책별 + 추가/수정 가능) -->
+      <!-- 2. 학습 진도 탭 -->
       <section id="tab-progress" class="tab-page">
         <div class="stitch-box stitch-blue">
           <div class="section-header">
@@ -998,7 +944,7 @@
         </div>
       </section>
 
-      <!-- 시험·과제 관리 -->
+      <!-- 3. 시험·과제 일정 -->
       <section id="tab-exams" class="tab-page">
         <div class="stitch-box stitch-yellow">
           <div class="section-header">
@@ -1018,7 +964,7 @@
         <div id="examTaskList" class="exam-list"></div>
       </section>
 
-      <!-- 이달의 실천 기록 -->
+      <!-- 4. 이달의 실천 기록 -->
       <section id="tab-reward" class="tab-page">
         <div class="stitch-box stitch-pink">
           <div class="section-header">
@@ -1060,13 +1006,13 @@
     </nav>
   </div>
 
-  <!-- 칭찬 팝업 (체크 시 등장 후 자동 소멸) -->
+  <!-- 칭찬 팝업 -->
   <div id="praisePopup" class="praise-popup">
     <div class="praise-emoji"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="praise-text" id="praiseText">Great!</div>
   </div>
 
-  <!-- 상단 설정 아이콘 팝업 모달 (전체 설정 통합) -->
+  <!-- 설정 팝업 모달 -->
   <div id="settingsPopupModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'settingsPopupModal')">
     <div class="modal-box">
       <h3 class="modal-title">
@@ -1122,11 +1068,11 @@
       <hr style="border:none; border-top:1.5px solid #eee4f2; margin:12px 0;" />
 
       <div class="form-group">
-        <label>📊 구글시트 Apps Script 웹앱 URL</label>
+        <label>📊 구글시트 Apps Script 웹앱 URL (1분 자동 동기화)</label>
         <input type="url" id="gasUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
         <div style="display:flex; gap:6px; margin-top:6px;">
           <button class="btn-cute btn-mint" style="flex:1; justify-content:center;" onclick="saveGasUrl()">URL 저장</button>
-          <button class="btn-cute btn-blue" onclick="pullFromGoogleSheet()">⬇️ 불러오기</button>
+          <button class="btn-cute btn-blue" onclick="pullFromGoogleSheet(false)">⬇️ 불러오기</button>
           <button class="btn-cute btn-outline" onclick="pushAllToGoogleSheet()">⬆️ 백업</button>
         </div>
       </div>
@@ -1197,7 +1143,6 @@
     </div>
   </div>
 
-
   <!-- 시험·과제 일정 추가/수정 모달 -->
   <div id="examTaskModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'examTaskModal')">
     <div class="modal-box">
@@ -1239,11 +1184,13 @@
   </div>
 
   <script>
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxnKilCFZXHJ5qj0JgPX_9aXVz8hLERgbja1SXUhWzIS7O-aOyIAPtI7t9BcrtWGd2L/exec";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzwflgospqusIo-Iseh9xbD3DbYjuaxtQUpiLkoVppz063t-9xDHavMm4JdO8Owbz9U/exec";
+    const STORAGE_KEY = 'eunwoo_study_app_v3';
+    const POLL_INTERVAL_MS = 60000; // 1분 단위 새로고침
     const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
     const PRAISE_WORDS = ['Awesome!', 'Brilliant!', 'Excellent!', 'Amazing!', 'Great!'];
+    const SCHEDULE_LABELS = { daily: '매일', weekday: '주중', weekend: '주말' };
 
-    // 웹 자동 수집용 기본 단어 풀 (외부 사전 API 실패 시에도 즉시 fallback)
     const CURATED_WEB_WORDS = [
       { en: 'perseverance', ko: '끈기, 인내심' },
       { en: 'curious', ko: '호기심이 많은' },
@@ -1257,10 +1204,28 @@
       { en: 'creative', ko: '창의적인' }
     ];
 
-    // 저장 데이터가 없거나 손상된 경우에도 앱이 시작되도록 안전하게 읽기
+    function nowTs() {
+      return Date.now();
+    }
+
+    function getItemTs(item, fallback = 0) {
+      if (!item || typeof item !== 'object') return fallback;
+      const t = Number(item.updatedAt || 0);
+      if (t > 0) return t;
+      if (item.createdAt) {
+        const parsed = Date.parse(item.createdAt);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return fallback;
+    }
+
+    function isDeletedItem(item) {
+      return !!(item && item.deleted === true);
+    }
+
     function loadStoredState() {
       try {
-        const raw = localStorage.getItem('eunwoo_study_app_v3');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
@@ -1272,6 +1237,7 @@
 
     let appState = loadStoredState() || {
       title: '은우의 공부',
+      titleUpdatedAt: 0,
       gasUrl: DEFAULT_GAS_URL,
       autoFetchWord: true,
       lastWordAutoDate: '',
@@ -1286,60 +1252,139 @@
         { en: 'explore', ko: '탐험하다, 탐구하다' }
       ],
       routines: {
-        '월': [{ id: 'r1', subject: '영어', title: '오늘의 영어단어 5개 쓰기' }, { id: 'r2', subject: '수학', title: '연산 문제집 2쪽 풀기' }],
-        '화': [{ id: 'r3', subject: '독서', title: '책 20페이지 읽기' }, { id: 'r4', subject: '영어', title: '영어 듣기 15분' }],
-        '수': [{ id: 'r5', subject: '수학', title: '개념 강의 1강 듣기' }],
-        '목': [{ id: 'r6', subject: '영어', title: '영어 문장 소리 내어 읽기' }],
-        '금': [{ id: 'r7', subject: '복습', title: '이번 주 틀린 문제 복습' }],
-        '토': [{ id: 'r8', subject: '독서', title: '주말 자유 독서 30분' }],
-        '일': [{ id: 'r9', subject: '계획', title: '다음 주 공부 계획 세우기' }]
+        '월': [{ id: 'r1', subject: '영어', title: '오늘의 영어단어 5개 쓰기', updatedAt: 0, deleted: false }, { id: 'r2', subject: '수학', title: '연산 문제집 2쪽 풀기', updatedAt: 0, deleted: false }],
+        '화': [{ id: 'r3', subject: '독서', title: '책 20페이지 읽기', updatedAt: 0, deleted: false }, { id: 'r4', subject: '영어', title: '영어 듣기 15분', updatedAt: 0, deleted: false }],
+        '수': [{ id: 'r5', subject: '수학', title: '개념 강의 1강 듣기', updatedAt: 0, deleted: false }],
+        '목': [{ id: 'r6', subject: '영어', title: '영어 문장 소리 내어 읽기', updatedAt: 0, deleted: false }],
+        '금': [{ id: 'r7', subject: '복습', title: '이번 주 틀린 문제 복습', updatedAt: 0, deleted: false }],
+        '토': [{ id: 'r8', subject: '독서', title: '주말 자유 독서 30분', updatedAt: 0, deleted: false }],
+        '일': [{ id: 'r9', subject: '계획', title: '다음 주 공부 계획 세우기', updatedAt: 0, deleted: false }]
       },
       todosByDate: {},
       progress: [
-        { id: 'p1', type: '강의', name: '기초 영문법 마스터', total: 20, current: 8 },
-        { id: 'p2', type: '강의', name: '수학 사고력 강의', total: 15, current: 10 },
-        { id: 'p3', type: '책', name: '빨간머리 앤 (영문판)', total: 240, current: 95 },
-        { id: 'p4', type: '책', name: 'Why? 과학 시리즈 - 우주', total: 180, current: 180 }
-      ]
+        { id: 'p1', type: '강의', name: '기초 영문법 마스터', total: 20, current: 8, dailyTarget: 1, schedule: 'daily', updatedAt: 0, deleted: false },
+        { id: 'p2', type: '강의', name: '수학 사고력 강의', total: 15, current: 10, dailyTarget: 1, schedule: 'daily', updatedAt: 0, deleted: false },
+        { id: 'p3', type: '문제집', name: '빨간머리 앤 (영문판)', total: 240, current: 95, dailyTarget: 1, schedule: 'daily', updatedAt: 0, deleted: false },
+        { id: 'p4', type: '문제집', name: 'Why? 과학 시리즈 - 우주', total: 180, current: 180, dailyTarget: 1, schedule: 'daily', updatedAt: 0, deleted: false }
+      ],
+      updatedAt: 0
     };
 
-    // 이전 버전 데이터나 일부 항목이 누락된 데이터도 현재 화면에서 안전하게 사용
-    if (typeof appState.title !== 'string' || !appState.title.trim()) appState.title = '은우의 공부';
-    if (appState.title === '은우의 공부') appState.title = '은우의 공부';
-    if (typeof appState.gasUrl !== 'string') appState.gasUrl = DEFAULT_GAS_URL;
-    if (typeof appState.autoFetchWord !== 'boolean') appState.autoFetchWord = true;
-    if (typeof appState.lastWordAutoDate !== 'string') appState.lastWordAutoDate = '';
-    if (!Array.isArray(appState.words) || appState.words.length === 0) {
-      appState.words = [
-        { en: 'diligent', ko: '부지런한, 성실한' },
-        { en: 'curious', ko: '호기심이 많은' },
-        { en: 'achieve', ko: '성취하다, 이루다' },
-        { en: 'courage', ko: '용기' },
-        { en: 'explore', ko: '탐험하다, 탐구하다' }
-      ];
-    }
-    appState.words = appState.words.filter(w => w && typeof w.en === 'string' && typeof w.ko === 'string');
-    if (appState.words.length === 0) appState.words = [{ en: 'diligent', ko: '부지런한, 성실한' }];
-    if (!Number.isInteger(appState.wordIndex) || appState.wordIndex < 0) appState.wordIndex = 0;
-    if (!appState.routines || typeof appState.routines !== 'object' || Array.isArray(appState.routines)) appState.routines = {};
-    if (!appState.todosByDate || typeof appState.todosByDate !== 'object' || Array.isArray(appState.todosByDate)) appState.todosByDate = {};
-    if (!Array.isArray(appState.progress)) appState.progress = [];
-    const SCHEDULE_LABELS = { daily: '매일', weekday: '주중', weekend: '주말' };
     function normalizeProgress(p) {
-      if (!p) return p;
+      if (!p || typeof p !== 'object') return p;
       if (p.type === '책') p.type = '문제집';
       if (!Number.isInteger(p.dailyTarget) || p.dailyTarget < 1) p.dailyTarget = 1;
       if (!SCHEDULE_LABELS[p.schedule]) p.schedule = 'daily';
+      p.updatedAt = getItemTs(p, 0);
+      p.deleted = !!p.deleted;
       return p;
     }
-    appState.progress = appState.progress.map(normalizeProgress);
-    if (!Array.isArray(appState.alarms)) appState.alarms = [];
-    if (!Array.isArray(appState.examTasks)) appState.examTasks = [];
 
-    if (!appState.gasUrl && DEFAULT_GAS_URL) appState.gasUrl = DEFAULT_GAS_URL;
+    function normalizeTodo(t, fallbackTs = 0) {
+      if (!t || typeof t !== 'object') return t;
+      return {
+        ...t,
+        done: !!t.done,
+        deleted: !!t.deleted,
+        updatedAt: getItemTs(t, fallbackTs)
+      };
+    }
 
-    function saveState() {
-      localStorage.setItem('eunwoo_study_app_v3', JSON.stringify(appState));
+    function normalizeRoutine(r, fallbackTs = 0) {
+      if (!r || typeof r !== 'object') return r;
+      return {
+        ...r,
+        deleted: !!r.deleted,
+        updatedAt: getItemTs(r, fallbackTs)
+      };
+    }
+
+    function normalizeExamTask(item) {
+      if (!item || typeof item !== 'object') return item;
+      return {
+        ...item,
+        deleted: !!item.deleted,
+        updatedAt: getItemTs(item, 0)
+      };
+    }
+
+    function ensureStateShape() {
+      if (typeof appState.title !== 'string' || !appState.title.trim()) appState.title = '은우의 공부';
+      if (typeof appState.titleUpdatedAt !== 'number') appState.titleUpdatedAt = Number(appState.updatedAt || 0);
+      if (typeof appState.gasUrl !== 'string') appState.gasUrl = DEFAULT_GAS_URL;
+      if (typeof appState.autoFetchWord !== 'boolean') appState.autoFetchWord = true;
+      if (typeof appState.lastWordAutoDate !== 'string') appState.lastWordAutoDate = '';
+      if (!Array.isArray(appState.words) || appState.words.length === 0) {
+        appState.words = [
+          { en: 'diligent', ko: '부지런한, 성실한' },
+          { en: 'curious', ko: '호기심이 많은' },
+          { en: 'achieve', ko: '성취하다, 이루다' },
+          { en: 'courage', ko: '용기' },
+          { en: 'explore', ko: '탐험하다, 탐구하다' }
+        ];
+      }
+      appState.words = appState.words.filter(w => w && typeof w.en === 'string' && typeof w.ko === 'string');
+      if (appState.words.length === 0) appState.words = [{ en: 'diligent', ko: '부지런한, 성실한' }];
+      if (!Number.isInteger(appState.wordIndex) || appState.wordIndex < 0) appState.wordIndex = 0;
+
+      if (!appState.routines || typeof appState.routines !== 'object' || Array.isArray(appState.routines)) appState.routines = {};
+      DAYS.forEach(d => {
+        if (!Array.isArray(appState.routines[d])) appState.routines[d] = [];
+        appState.routines[d] = appState.routines[d].map(r => normalizeRoutine(r, Number(appState.updatedAt || 0)));
+      });
+
+      if (!appState.todosByDate || typeof appState.todosByDate !== 'object' || Array.isArray(appState.todosByDate)) appState.todosByDate = {};
+      Object.keys(appState.todosByDate).forEach(dateKey => {
+        const list = appState.todosByDate[dateKey];
+        appState.todosByDate[dateKey] = Array.isArray(list)
+          ? list.map(t => normalizeTodo(t, Number(appState.updatedAt || 0)))
+          : [];
+      });
+
+      if (!Array.isArray(appState.progress)) appState.progress = [];
+      appState.progress = appState.progress.map(normalizeProgress);
+
+      if (!Array.isArray(appState.examTasks)) appState.examTasks = [];
+      appState.examTasks = appState.examTasks.map(normalizeExamTask);
+
+      if (!Array.isArray(appState.alarms)) appState.alarms = [];
+
+      const LEGACY_GAS_URL = "https://script.google.com/macros/s/AKfycbxnKilCFZXHJ5qj0JgPX_9aXVz8hLERgbja1SXUhWzIS7O-aOyIAPtI7t9BcrtWGd2L/exec";
+      if (!appState.gasUrl || appState.gasUrl === LEGACY_GAS_URL || !appState.customGasUrl) {
+        appState.gasUrl = DEFAULT_GAS_URL;
+      }
+    }
+
+    ensureStateShape();
+
+    let syncTimer = null;
+    let isSyncing = false;
+    let baseUpdatedAt = Number(appState.updatedAt || 0);
+    let lastLocalEditAt = 0;
+
+    function persistLocalOnly() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function saveState(skipCloudSync = false) {
+      if (!skipCloudSync) {
+        const t = nowTs();
+        appState.updatedAt = t;
+        lastLocalEditAt = t;
+      }
+      persistLocalOnly();
+      if (!skipCloudSync && appState.gasUrl) {
+        scheduleSyncToSheet();
+      }
+    }
+
+    function scheduleSyncToSheet() {
+      if (!appState.gasUrl) return;
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        syncTimer = null;
+        pushStateToGoogleSheet(false);
+      }, 600);
     }
 
     function getTodayStr() {
@@ -1365,19 +1410,34 @@
       applySettingsToUI();
 
       renderWord();
-      onDateChange();
+      onDateChange(true);
       renderProgress();
       renderExamTasks();
       renderAdminRoutines();
       renderRewardAndStreak();
 
+      if (appState.gasUrl) {
+        await pullFromGoogleSheet(true, true);
+      }
+
       if (appState.autoFetchWord && appState.lastWordAutoDate !== getTodayStr()) {
         await fetchWebWordAuto(true);
       }
-      if (appState.gasUrl) {
-        await pullFromGoogleSheet(true);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && appState.gasUrl && !syncTimer && !isSyncing) {
+        pullFromGoogleSheet(true, false);
       }
     });
+
+    // 1분 단위 자동 새로고침
+    setInterval(() => {
+      const isModalOpen = !!document.querySelector('.modal-backdrop.show');
+      if (!isModalOpen && !syncTimer && !isSyncing && appState.gasUrl) {
+        pullFromGoogleSheet(true, false);
+      }
+    }, POLL_INTERVAL_MS);
 
     function applySettingsToUI() {
       document.getElementById('headerTitleText').textContent = appState.title;
@@ -1387,7 +1447,7 @@
       updateSyncBadge('', !!appState.gasUrl);
     }
 
-    // 1. 오늘의 영단어 웹 자동 수집 (단어, 뜻만 간단하게 표시)
+    // 오늘의 영단어
     async function fetchWebWordAuto(silent = false) {
       const candidatePool = CURATED_WEB_WORDS.filter(
         w => !appState.words.some(existing => existing.en.toLowerCase() === w.en.toLowerCase())
@@ -1397,7 +1457,6 @@
         : CURATED_WEB_WORDS[Math.floor(Math.random() * CURATED_WEB_WORDS.length)];
 
       try {
-        // Datamuse API에서 학습용 영단어를 가져오고 MyMemory 번역 API로 한글 뜻을 간결하게 수집
         const randomStarts = ['a', 'b', 'c', 'd', 'e', 'g', 'h', 'l', 'm', 'p', 's', 'w'];
         const starter = randomStarts[Math.floor(Math.random() * randomStarts.length)];
         const dmRes = await fetch(`https://api.datamuse.com/words?sp=${starter}*&md=f&max=25`);
@@ -1422,7 +1481,6 @@
           appState.lastWordAutoDate = getTodayStr();
           saveState();
           renderWord();
-          postToGoogleSheet('addWord', { date: getTodayStr(), ...newWord, source: '웹자동수집' });
           if (!silent) alert(`웹에서 새 영단어 '${newWord.en}'를 수집했어요!`);
           return;
         }
@@ -1435,14 +1493,12 @@
       appState.lastWordAutoDate = getTodayStr();
       saveState();
       renderWord();
-      postToGoogleSheet('addWord', { date: getTodayStr(), ...fallbackWord, source: '웹자동수집' });
       if (!silent) alert(`새 영단어 '${fallbackWord.en}'로 업데이트했어요!`);
     }
 
     function saveWordAutoSettingFromPopup() {
       appState.autoFetchWord = document.getElementById('popupAutoWordInput').checked;
       saveState();
-      postToGoogleSheet('syncSettings', { title: appState.title, autoFetchWord: appState.autoFetchWord });
     }
 
     function renderWord() {
@@ -1468,11 +1524,10 @@
       renderWord();
       document.getElementById('adminWordEn').value = '';
       document.getElementById('adminWordKo').value = '';
-      postToGoogleSheet('addWord', { date: getTodayStr(), en, ko, source: '직접입력' });
       alert('영단어가 추가되었어요!');
     }
 
-    // 2. 상단 설정 팝업 & 하단 설정 탭 통합
+    // 설정 팝업
     function openSettingsPopup() {
       document.getElementById('popupTitleInput').value = appState.title;
       document.getElementById('popupAutoWordInput').checked = !!appState.autoFetchWord;
@@ -1480,23 +1535,26 @@
     }
 
     function saveSettingsFromPopup() {
-      appState.title = document.getElementById('popupTitleInput').value.trim() || '은우의 공부';
+      const newTitle = document.getElementById('popupTitleInput').value.trim() || '은우의 공부';
+      if (newTitle !== appState.title) {
+        appState.title = newTitle;
+        appState.titleUpdatedAt = nowTs();
+      }
       appState.autoFetchWord = document.getElementById('popupAutoWordInput').checked;
       applySettingsToUI();
       saveState();
       closeModal('settingsPopupModal');
-      postToGoogleSheet('syncSettings', { title: appState.title, autoFetchWord: appState.autoFetchWord });
     }
 
     function saveAppTitleFromPopup() {
       appState.title = document.getElementById('popupTitleInput').value.trim() || '은우의 공부';
+      appState.titleUpdatedAt = nowTs();
       applySettingsToUI();
       saveState();
-      postToGoogleSheet('syncSettings', { title: appState.title, autoFetchWord: appState.autoFetchWord });
       alert('제목이 저장되었어요!');
     }
 
-    // 탭 전환 (4개 탭)
+    // 탭 전환
     function setBottomNavHidden(hidden) {
       const nav = document.querySelector('nav.bottom-nav');
       if (!nav) return;
@@ -1540,7 +1598,6 @@
       lastScrollY = window.scrollY || window.pageYOffset || 0;
     }
 
-    // 좌우 스와이프로 하단 탭 간 이동 (세로 스크롤 및 가로 스크롤 영역 방해 방지)
     (function initTabSwipe() {
       const swipeArea = document.querySelector('main');
       if (!swipeArea) return;
@@ -1591,7 +1648,7 @@
         const dx = t.clientX - startX;
         const dy = t.clientY - startY;
         const elapsed = Math.max(1, Date.now() - startTime);
-        const velocity = Math.abs(dx) / elapsed; // px per ms
+        const velocity = Math.abs(dx) / elapsed;
 
         const passedDistance = Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.4;
         const passedQuickFlick = Math.abs(dx) >= 38 && velocity >= 0.45 && Math.abs(dx) > Math.abs(dy) * 1.5;
@@ -1602,10 +1659,8 @@
         if (curIdx === -1) return;
 
         if (dx < 0 && curIdx < TAB_ORDER.length - 1) {
-          // 왼쪽으로 스와이프 -> 다음 탭으로 이동
           switchTab(TAB_ORDER[curIdx + 1], 'left');
         } else if (dx > 0 && curIdx > 0) {
-          // 오른쪽으로 스와이프 -> 이전 탭으로 이동
           switchTab(TAB_ORDER[curIdx - 1], 'right');
         }
       }, { passive: true });
@@ -1640,54 +1695,75 @@
       }
     }, { passive: true });
 
-    // 진도 할 일 부여 요일: 매일 / 주중(월~금) / 주말(토·일)
+    // 진도 할 일 부여 요일
     function isProgressDay(p, dateStr) {
+      if (!p || isDeletedItem(p)) return false;
       const dayKor = getDayKorean(dateStr);
       const weekend = dayKor === '토' || dayKor === '일';
       const sch = p.schedule || 'daily';
       return sch === 'daily' || (sch === 'weekend' ? weekend : !weekend);
     }
 
-    // 3. 할 일 (추가 및 수정 버튼 제공)
-    function onDateChange() {
+    // 3. 할 일
+    function onDateChange(skipCloudSync = false) {
       const dateStr = document.getElementById('selectedDate').value;
       const dayKor = getDayKorean(dateStr);
       highlightDayPill(dayKor);
 
-      if (!appState.todosByDate[dateStr]) {
-        const routine = appState.routines[dayKor] || [];
+      if (!Array.isArray(appState.todosByDate[dateStr])) {
+        const routine = (appState.routines[dayKor] || []).filter(r => !isDeletedItem(r));
+        const baseTime = nowTs();
         appState.todosByDate[dateStr] = routine.map((item, idx) => ({
-          id: 't_' + Date.now() + '_' + idx,
+          id: `t_${dateStr}_${item.id || idx}`,
           subject: item.subject,
           title: item.title,
-          done: false
+          done: false,
+          deleted: false,
+          updatedAt: baseTime + idx
         }));
       }
 
-      let todoList = appState.todosByDate[dateStr];
-      // 매일/주중/주말 설정에 맞지 않는 날의 미완료 진도 할 일은 제외
-      todoList = appState.todosByDate[dateStr] = todoList.filter(t => {
-        if (!t.progressId || t.done) return true;
+      let todoList = appState.todosByDate[dateStr].map(t => normalizeTodo(t, 0));
+
+      // 스케줄이 맞지 않게 된 미완료 진도 할 일은 삭제 마커 처리
+      todoList = todoList.map(t => {
+        if (!t.progressId || t.done || isDeletedItem(t)) return t;
         const pp = appState.progress.find(x => x.id === t.progressId);
-        return !pp || isProgressDay(pp, dateStr);
+        if (!pp || isDeletedItem(pp) || !isProgressDay(pp, dateStr)) {
+          return { ...t, deleted: true, updatedAt: nowTs() };
+        }
+        return t;
       });
+
+      // 활성화된 진도에 대해 해당 날짜 항목이 없으면 생성 (이미 삭제 마커가 찍힌 항목은 다시 살리지 않음)
       appState.progress.forEach((p, idx) => {
-        if (!isProgressDay(p, dateStr)) return;
+        if (isDeletedItem(p) || !isProgressDay(p, dateStr)) return;
         const unit = p.type === '강의' ? '강' : '쪽';
         const daily = Math.max(1, p.dailyTarget || 1);
         const title = `${p.name} 진도 ${daily}${unit} 하기`;
-        if (!todoList.some(t => t.progressId === p.id)) {
+        const deterministicId = `t_${dateStr}_p_${p.id}`;
+        const existing = todoList.find(t => t.id === deterministicId || t.progressId === p.id);
+
+        if (!existing) {
           todoList.push({
-            id: 't_' + Date.now() + '_p' + idx,
+            id: deterministicId,
             subject: p.type === '강의' ? '강의' : '문제집',
-            title: title,
+            title,
             done: false,
+            deleted: false,
             progressId: p.id,
-            progressDelta: daily
+            progressDelta: daily,
+            updatedAt: nowTs() + idx
           });
+        } else if (!isDeletedItem(existing)) {
+          existing.subject = p.type === '강의' ? '강의' : '문제집';
+          existing.title = title;
+          existing.progressDelta = daily;
         }
       });
-      saveState();
+
+      appState.todosByDate[dateStr] = todoList;
+      saveState(skipCloudSync);
       renderTodoList();
       renderRewardAndStreak();
     }
@@ -1712,20 +1788,32 @@
     function loadRoutineForDay() {
       const dateStr = document.getElementById('selectedDate').value;
       const dayKor = getDayKorean(dateStr);
-      const routine = appState.routines[dayKor] || [];
+      const routine = (appState.routines[dayKor] || []).filter(r => !isDeletedItem(r));
       if (routine.length === 0) return alert(`${dayKor}요일에 등록된 고정 시간표가 없어요.`);
       const existing = appState.todosByDate[dateStr] || [];
+      const ts = nowTs();
       routine.forEach((r, idx) => {
-        if (!existing.some(e => e.title === r.title && e.subject === r.subject)) {
-          existing.push({ id: 't_' + Date.now() + '_' + idx, subject: r.subject, title: r.title, done: false });
+        const found = existing.find(e => e.title === r.title && e.subject === r.subject);
+        if (found) {
+          found.deleted = false;
+          found.updatedAt = ts + idx;
+        } else {
+          existing.push({
+            id: `t_${dateStr}_r_${r.id || idx}`,
+            subject: r.subject,
+            title: r.title,
+            done: false,
+            deleted: false,
+            updatedAt: ts + idx
+          });
         }
       });
       appState.todosByDate[dateStr] = existing;
       saveState();
       renderTodoList();
+      renderRewardAndStreak();
     }
 
-    // 진도 연동 할 일은 강의/문제집 색으로 표시
     function getTodoTypeClass(item) {
       const p = item.progressId ? appState.progress.find(x => x.id === item.progressId) : null;
       const type = p ? p.type : (item.subject === '강의' || item.subject === '문제집' ? item.subject : '');
@@ -1734,7 +1822,8 @@
 
     function renderTodoList() {
       const dateStr = document.getElementById('selectedDate').value;
-      const list = appState.todosByDate[dateStr] || [];
+      const rawList = appState.todosByDate[dateStr] || [];
+      const list = rawList.filter(t => !isDeletedItem(t));
       const ul = document.getElementById('todoList');
       ul.innerHTML = '';
 
@@ -1768,14 +1857,14 @@
 
     function openEditFirstOrSelectModal() {
       const dateStr = document.getElementById('selectedDate').value;
-      const list = appState.todosByDate[dateStr] || [];
+      const list = (appState.todosByDate[dateStr] || []).filter(t => !isDeletedItem(t));
       if (list.length === 0) return alert('수정할 할일이 없어요. 먼저 [+ 추가]로 할일을 등록해 주세요!');
       openTodoModal(list[0].id);
     }
 
     function openTodoModal(editId = '') {
       const dateStr = document.getElementById('selectedDate').value;
-      const list = appState.todosByDate[dateStr] || [];
+      const list = (appState.todosByDate[dateStr] || []).filter(t => !isDeletedItem(t));
       document.getElementById('editTodoId').value = editId;
       document.getElementById('todoSaveRoutineCheck').checked = false;
 
@@ -1801,23 +1890,37 @@
       const saveRoutine = document.getElementById('todoSaveRoutineCheck').checked;
       if (!title) return alert('할일 내용을 입력해 주세요!');
 
+      const ts = nowTs();
       const list = appState.todosByDate[dateStr] || [];
-      let targetItem = null;
       if (editId) {
-        targetItem = list.find(t => t.id === editId);
+        const targetItem = list.find(t => t.id === editId);
         if (targetItem) {
           targetItem.subject = subject;
           targetItem.title = title;
+          targetItem.deleted = false;
+          targetItem.updatedAt = ts;
         }
       } else {
-        targetItem = { id: 't_' + Date.now(), subject, title, done: false };
-        list.push(targetItem);
+        list.push({
+          id: 't_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+          subject,
+          title,
+          done: false,
+          deleted: false,
+          updatedAt: ts
+        });
       }
       appState.todosByDate[dateStr] = list;
 
       if (saveRoutine) {
         appState.routines[dayKor] = appState.routines[dayKor] || [];
-        appState.routines[dayKor].push({ id: 'r_' + Date.now(), subject, title });
+        appState.routines[dayKor].push({
+          id: 'r_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+          subject,
+          title,
+          deleted: false,
+          updatedAt: ts
+        });
         renderAdminRoutines();
       }
 
@@ -1825,23 +1928,24 @@
       renderTodoList();
       renderRewardAndStreak();
       closeModal('todoModal');
-      postToGoogleSheet('syncTodo', { date: dateStr, day: dayKor, ...targetItem, isRoutine: saveRoutine });
     }
 
     function toggleTodo(id) {
       const dateStr = document.getElementById('selectedDate').value;
       const list = appState.todosByDate[dateStr] || [];
       const item = list.find(t => t.id === id);
-      if (!item) return;
+      if (!item || isDeletedItem(item)) return;
+
       item.done = !item.done;
+      item.updatedAt = nowTs();
 
       if (item.progressId) {
-        const progress = appState.progress.find(p => p.id === item.progressId);
+        const progress = appState.progress.find(p => p.id === item.progressId && !isDeletedItem(p));
         if (progress) {
           const delta = item.progressDelta || progress.dailyTarget || 1;
           progress.current = Math.max(0, Math.min(progress.total, progress.current + (item.done ? delta : -delta)));
+          progress.updatedAt = nowTs();
           renderProgress();
-          postToGoogleSheet('syncProgress', progress);
         }
       }
 
@@ -1849,18 +1953,20 @@
       renderTodoList();
       renderRewardAndStreak();
       if (item.done) showPraisePopup();
-      postToGoogleSheet('syncTodo', { date: dateStr, day: getDayKorean(dateStr), ...item });
     }
 
     function deleteTodo(id) {
       const dateStr = document.getElementById('selectedDate').value;
-      appState.todosByDate[dateStr] = (appState.todosByDate[dateStr] || []).filter(t => t.id !== id);
+      const list = appState.todosByDate[dateStr] || [];
+      const ts = nowTs();
+      appState.todosByDate[dateStr] = list.map(t =>
+        t.id === id ? { ...t, deleted: true, updatedAt: ts } : t
+      );
       saveState();
       renderTodoList();
       renderRewardAndStreak();
     }
 
-    // 오늘의 영단어를 네이버 영어사전에서 열기
     function openNaverDict() {
       const el = document.getElementById('todayWordEn');
       const word = el ? el.textContent.trim() : '';
@@ -1880,38 +1986,40 @@
       praiseTimer = setTimeout(() => popup.classList.remove('show'), 1800);
     }
 
-    // 4. 학습 진도 (강의별, 책별 + 추가 및 수정 가능)
+    // 4. 학습 진도
     function renderProgress() {
       const lecWrap = document.getElementById('lectureProgressList');
       const bookWrap = document.getElementById('bookProgressList');
       lecWrap.innerHTML = '';
       bookWrap.innerHTML = '';
 
-      appState.progress.forEach(p => {
-        const pct = Math.min(100, Math.round((p.current / Math.max(1, p.total)) * 100));
-        const unit = p.type === '강의' ? '강' : '쪽';
-        const daily = Math.max(1, p.dailyTarget || 1);
-        const card = document.createElement('div');
-        card.className = 'progress-card' + (p.type === '강의' ? '' : ' progress-book');
-        card.innerHTML = `
-          <div class="progress-top">
-            <span class="progress-name">${escapeHtml(p.name)}</span>
-            <span class="progress-pct">${pct}%</span>
-          </div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-          <div class="progress-controls">
-            <span>${p.current} / ${p.total}${unit} · ${SCHEDULE_LABELS[p.schedule] || '매일'} ${daily}${unit}</span>
-            <div style="display:flex; gap:5px;">
-              <button class="mini-btn" onclick="updateProgress('${p.id}', -${daily})">-${daily}</button>
-              <button class="mini-btn" onclick="updateProgress('${p.id}', ${daily})">+${daily}</button>
-              <button class="mini-btn" onclick="openProgressModal('${p.type}', '${p.id}')">설정</button>
-              <button class="mini-btn" onclick="deleteProgress('${p.id}')">삭제</button>
+      appState.progress
+        .filter(p => !isDeletedItem(p))
+        .forEach(p => {
+          const pct = Math.min(100, Math.round((p.current / Math.max(1, p.total)) * 100));
+          const unit = p.type === '강의' ? '강' : '쪽';
+          const daily = Math.max(1, p.dailyTarget || 1);
+          const card = document.createElement('div');
+          card.className = 'progress-card' + (p.type === '강의' ? '' : ' progress-book');
+          card.innerHTML = `
+            <div class="progress-top">
+              <span class="progress-name">${escapeHtml(p.name)}</span>
+              <span class="progress-pct">${pct}%</span>
             </div>
-          </div>
-        `;
-        if (p.type === '강의') lecWrap.appendChild(card);
-        else bookWrap.appendChild(card);
-      });
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="progress-controls">
+              <span>${p.current} / ${p.total}${unit} · ${SCHEDULE_LABELS[p.schedule] || '매일'} ${daily}${unit}</span>
+              <div style="display:flex; gap:5px;">
+                <button class="mini-btn" onclick="updateProgress('${p.id}', -${daily})">-${daily}</button>
+                <button class="mini-btn" onclick="updateProgress('${p.id}', ${daily})">+${daily}</button>
+                <button class="mini-btn" onclick="openProgressModal('${p.type}', '${p.id}')">설정</button>
+                <button class="mini-btn" onclick="deleteProgress('${p.id}')">삭제</button>
+              </div>
+            </div>
+          `;
+          if (p.type === '강의') lecWrap.appendChild(card);
+          else bookWrap.appendChild(card);
+        });
     }
 
     function setProgressSchedule(v) {
@@ -1920,7 +2028,7 @@
     }
 
     function openProgressEditPicker(type) {
-      const list = appState.progress.filter(p => p.type === type);
+      const list = appState.progress.filter(p => p.type === type && !isDeletedItem(p));
       if (list.length === 0) return alert(`수정할 ${type} 항목이 없어요. [+ 추가]로 먼저 등록해 주세요!`);
       openProgressModal(type, list[0].id);
     }
@@ -1958,9 +2066,9 @@
       const schedule = document.getElementById('progressScheduleInput').value || 'daily';
       if (!name) return alert('제목을 입력해 주세요!');
 
-      let target = null;
+      const ts = nowTs();
       if (editId) {
-        target = appState.progress.find(p => p.id === editId);
+        const target = appState.progress.find(p => p.id === editId);
         if (target) {
           target.type = type;
           target.name = name;
@@ -1968,39 +2076,62 @@
           target.current = current;
           target.dailyTarget = dailyTarget;
           target.schedule = schedule;
+          target.deleted = false;
+          target.updatedAt = ts;
         }
       } else {
-        target = { id: 'p_' + Date.now(), type, name, total, current, dailyTarget, schedule };
-        appState.progress.push(target);
+        appState.progress.push({
+          id: 'p_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+          type,
+          name,
+          total,
+          current,
+          dailyTarget,
+          schedule,
+          deleted: false,
+          updatedAt: ts
+        });
       }
 
       saveState();
       renderProgress();
       onDateChange();
       closeModal('progressModal');
-      if (target) postToGoogleSheet('syncProgress', target);
     }
 
     function updateProgress(id, delta) {
-      const item = appState.progress.find(p => p.id === id);
+      const item = appState.progress.find(p => p.id === id && !isDeletedItem(p));
       if (!item) return;
       item.current = Math.max(0, Math.min(item.total, item.current + delta));
+      item.updatedAt = nowTs();
       saveState();
       renderProgress();
       if (delta > 0) showPraisePopup();
-      postToGoogleSheet('syncProgress', item);
     }
 
     function deleteProgress(id) {
-      appState.progress = appState.progress.filter(p => p.id !== id);
+      const ts = nowTs();
+      appState.progress = appState.progress.map(p =>
+        p.id === id ? { ...p, deleted: true, updatedAt: ts } : p
+      );
+      // 연결된 미완료 진도 할 일도 함께 삭제 마커 처리
+      Object.keys(appState.todosByDate || {}).forEach(dateKey => {
+        const list = appState.todosByDate[dateKey];
+        if (!Array.isArray(list)) return;
+        appState.todosByDate[dateKey] = list.map(t =>
+          t.progressId === id && !t.done ? { ...t, deleted: true, updatedAt: ts } : t
+        );
+      });
       saveState();
       renderProgress();
+      renderTodoList();
+      renderRewardAndStreak();
     }
 
     // 요일별 루틴 관리
     function renderAdminRoutines() {
       const day = document.getElementById('adminDaySelect').value;
-      const list = appState.routines[day] || [];
+      const list = (appState.routines[day] || []).filter(r => !isDeletedItem(r));
       const ul = document.getElementById('adminRoutineList');
       ul.innerHTML = '';
       list.forEach(r => {
@@ -2023,16 +2154,25 @@
       const subject = document.getElementById('adminRoutineSubject').value.trim() || '공부';
       const title = document.getElementById('adminRoutineTitle').value.trim();
       if (!title) return alert('고정 할일 내용을 입력해 주세요!');
+      const ts = nowTs();
       appState.routines[day] = appState.routines[day] || [];
-      appState.routines[day].push({ id: 'r_' + Date.now(), subject, title });
+      appState.routines[day].push({
+        id: 'r_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+        subject,
+        title,
+        deleted: false,
+        updatedAt: ts
+      });
       saveState();
       renderAdminRoutines();
       document.getElementById('adminRoutineTitle').value = '';
-      postToGoogleSheet('syncTodo', { date: '', day, subject, title, done: false, isRoutine: true });
     }
 
     function deleteAdminRoutine(day, id) {
-      appState.routines[day] = (appState.routines[day] || []).filter(r => r.id !== id);
+      const ts = nowTs();
+      appState.routines[day] = (appState.routines[day] || []).map(r =>
+        r.id === id ? { ...r, deleted: true, updatedAt: ts } : r
+      );
       saveState();
       renderAdminRoutines();
     }
@@ -2067,6 +2207,7 @@
       const wrap = document.getElementById('examTaskList');
       if (!wrap) return;
       const items = (appState.examTasks || [])
+        .filter(item => !isDeletedItem(item))
         .filter(item => currentExamFilter === 'all' || item.type === currentExamFilter)
         .slice()
         .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99')
@@ -2120,118 +2261,304 @@
       const status = document.getElementById('examTaskStatusInput').value;
       if (!title) return alert('일정 이름을 입력해 주세요.');
       if (!date) return alert('날짜를 선택해 주세요.');
-      let item;
+
+      const ts = nowTs();
       if (id) {
-        item = appState.examTasks.find(x => x.id === id);
+        const item = appState.examTasks.find(x => x.id === id);
         if (!item) return;
-        Object.assign(item, { type, subject, title, date, memo, status, updatedAt: new Date().toISOString() });
+        Object.assign(item, {
+          type,
+          subject,
+          title,
+          date,
+          memo,
+          status,
+          deleted: false,
+          updatedAt: ts
+        });
       } else {
-        item = { id: 'exam_' + Date.now(), type, subject, title, date, memo, status, createdAt: new Date().toISOString() };
-        appState.examTasks.push(item);
+        appState.examTasks.push({
+          id: 'exam_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+          type,
+          subject,
+          title,
+          date,
+          memo,
+          status,
+          deleted: false,
+          createdAt: new Date(ts).toISOString(),
+          updatedAt: ts
+        });
       }
       saveState();
       renderExamTasks();
       closeModal('examTaskModal');
-      postToGoogleSheet('syncExamTasks', appState.examTasks);
     }
 
     function deleteExamTask(id) {
       if (!confirm('이 일정을 삭제할까요?')) return;
-      appState.examTasks = appState.examTasks.filter(x => x.id !== id);
+      const ts = nowTs();
+      appState.examTasks = appState.examTasks.map(x =>
+        x.id === id ? { ...x, deleted: true, updatedAt: ts } : x
+      );
       saveState();
       renderExamTasks();
-      postToGoogleSheet('syncExamTasks', appState.examTasks);
     }
 
-    // 구글시트 연동
+    // 항목 배열 병합 (id 기준 최신 updatedAt 우선, deleted 상태 보존)
+    function mergeItemArrays(localArr = [], remoteArr = [], normalizer = x => x) {
+      const map = new Map();
+
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach((raw, idx) => {
+        const item = normalizer(raw, idx);
+        if (!item || !item.id) return;
+        map.set(item.id, item);
+      });
+
+      (Array.isArray(localArr) ? localArr : []).forEach((raw, idx) => {
+        const localItem = normalizer(raw, idx);
+        if (!localItem || !localItem.id) return;
+        const remoteItem = map.get(localItem.id);
+        if (!remoteItem) {
+          map.set(localItem.id, localItem);
+          return;
+        }
+        const lTs = getItemTs(localItem, 0);
+        const rTs = getItemTs(remoteItem, 0);
+        if (lTs > rTs) {
+          map.set(localItem.id, localItem);
+        } else if (rTs > lTs) {
+          map.set(localItem.id, remoteItem);
+        } else {
+          // 타임스탬프가 같으면 삭제 여부나 완료 상태 등을 보수적으로 유지
+          map.set(localItem.id, {
+            ...remoteItem,
+            ...localItem,
+            deleted: !!(localItem.deleted || remoteItem.deleted)
+          });
+        }
+      });
+
+      return Array.from(map.values());
+    }
+
+    function mergeAppStates(localState, remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return localState;
+
+      const lTitleTs = Number(localState.titleUpdatedAt || 0);
+      const rTitleTs = Number(remoteState.titleUpdatedAt || remoteState.updatedAt || 0);
+      const mergedTitle = (lTitleTs > rTitleTs)
+        ? (localState.title || '은우의 공부')
+        : (remoteState.title || localState.title || '은우의 공부');
+
+      // todosByDate 병합
+      const mergedTodosByDate = {};
+      const allDates = new Set([
+        ...Object.keys(localState.todosByDate || {}),
+        ...Object.keys(remoteState.todosByDate || {})
+      ]);
+      allDates.forEach(dateKey => {
+        mergedTodosByDate[dateKey] = mergeItemArrays(
+          (localState.todosByDate && localState.todosByDate[dateKey]) || [],
+          (remoteState.todosByDate && remoteState.todosByDate[dateKey]) || [],
+          normalizeTodo
+        );
+      });
+
+      // routines 병합
+      const mergedRoutines = {};
+      DAYS.forEach(day => {
+        mergedRoutines[day] = mergeItemArrays(
+          (localState.routines && localState.routines[day]) || [],
+          (remoteState.routines && remoteState.routines[day]) || [],
+          normalizeRoutine
+        );
+      });
+
+      // progress 병합
+      const mergedProgress = mergeItemArrays(
+        localState.progress || [],
+        remoteState.progress || [],
+        normalizeProgress
+      );
+
+      // examTasks 병합
+      const mergedExamTasks = mergeItemArrays(
+        localState.examTasks || [],
+        remoteState.examTasks || [],
+        normalizeExamTask
+      );
+
+      // words 병합 (순서 및 중복 제거)
+      const wordMap = new Map();
+      [...(Array.isArray(remoteState.words) ? remoteState.words : []), ...(Array.isArray(localState.words) ? localState.words : [])]
+        .forEach(w => {
+          if (!w || typeof w.en !== 'string' || typeof w.ko !== 'string') return;
+          const key = w.en.trim().toLowerCase();
+          if (key && !wordMap.has(key)) {
+            wordMap.set(key, { en: w.en.trim(), ko: w.ko.trim() });
+          }
+        });
+      const mergedWords = wordMap.size > 0 ? Array.from(wordMap.values()) : localState.words;
+
+      const lStateTs = Number(localState.updatedAt || 0);
+      const rStateTs = Number(remoteState.updatedAt || 0);
+
+      return {
+        ...localState,
+        title: mergedTitle,
+        titleUpdatedAt: Math.max(lTitleTs, rTitleTs),
+        autoFetchWord: lStateTs >= rStateTs ? !!localState.autoFetchWord : (typeof remoteState.autoFetchWord === 'boolean' ? remoteState.autoFetchWord : !!localState.autoFetchWord),
+        lastWordAutoDate: localState.lastWordAutoDate >= (remoteState.lastWordAutoDate || '') ? localState.lastWordAutoDate : (remoteState.lastWordAutoDate || ''),
+        wordIndex: lStateTs >= rStateTs ? (localState.wordIndex || 0) : (remoteState.wordIndex || 0),
+        words: mergedWords,
+        routines: mergedRoutines,
+        todosByDate: mergedTodosByDate,
+        progress: mergedProgress,
+        examTasks: mergedExamTasks
+      };
+    }
+
+    function refreshAllViews() {
+      applySettingsToUI();
+      renderWord();
+      onDateChange(true);
+      renderProgress();
+      renderExamTasks();
+      renderAdminRoutines();
+      renderRewardAndStreak();
+    }
+
+    // 구글시트 양방향 동기화
     function saveGasUrl() {
       appState.gasUrl = document.getElementById('gasUrlInput').value.trim();
-      saveState();
+      appState.customGasUrl = appState.gasUrl && appState.gasUrl !== DEFAULT_GAS_URL;
+      persistLocalOnly();
       applySettingsToUI();
-      if (appState.gasUrl) pullFromGoogleSheet(false);
+      if (appState.gasUrl) pullFromGoogleSheet(false, false);
       else alert('로컬 모드로 저장되었습니다.');
     }
 
-    async function postToGoogleSheet(action, payload) {
+    async function pushStateToGoogleSheet(forceOverwrite = false, retryCount = 0) {
       if (!appState.gasUrl) return;
+      isSyncing = true;
       try {
-        updateSyncBadge('', true);
-        await fetch(appState.gasUrl, {
+        const sendUpdatedAt = Number(appState.updatedAt || nowTs());
+        const res = await fetch(appState.gasUrl, {
           method: 'POST',
-          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, payload })
+          body: JSON.stringify({
+            action: forceOverwrite ? 'forceOverwrite' : 'syncAll',
+            payload: {
+              baseUpdatedAt: forceOverwrite ? 0 : baseUpdatedAt,
+              updatedAt: sendUpdatedAt,
+              state: appState
+            }
+          })
         });
-        setTimeout(() => updateSyncBadge('', true), 600);
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error(data && data.error ? data.error : '저장 실패');
+        }
+
+        if (data.conflict && data.state) {
+          const remoteTs = Number(data.updatedAt || data.state.updatedAt || nowTs());
+          appState = mergeAppStates(appState, data.state);
+          ensureStateShape();
+          baseUpdatedAt = remoteTs;
+          appState.updatedAt = Math.max(nowTs(), remoteTs + 1);
+          persistLocalOnly();
+          refreshAllViews();
+          updateSyncBadge('', true);
+
+          if (retryCount < 2) {
+            isSyncing = false;
+            return await pushStateToGoogleSheet(false, retryCount + 1);
+          }
+        } else {
+          const serverTs = Number(data.updatedAt || sendUpdatedAt);
+          baseUpdatedAt = serverTs;
+          appState.updatedAt = serverTs;
+          persistLocalOnly();
+          updateSyncBadge('', true);
+        }
       } catch (e) {
+        console.warn('시트 저장 오류:', e);
         updateSyncBadge('', false);
+      } finally {
+        isSyncing = false;
       }
     }
 
-    async function pullFromGoogleSheet(silent = false) {
+    async function pullFromGoogleSheet(silent = false, isInitialLoad = false) {
       if (!appState.gasUrl) {
         if (!silent) alert('먼저 구글시트 Apps Script 웹앱 URL을 입력해 주세요!');
         return;
       }
+      if (isSyncing || syncTimer) return;
+      isSyncing = true;
       try {
-        updateSyncBadge('', true);
         const res = await fetch(appState.gasUrl + '?action=getAll&t=' + Date.now());
         const data = await res.json();
 
-        if (data.words && data.words.length > 0) {
-          appState.words = data.words;
-          renderWord();
+        if (!data || !data.ok) {
+          throw new Error(data && data.error ? data.error : '응답 오류');
         }
-        if (data.progress && data.progress.length > 0) {
-          const localById = {};
-          appState.progress.forEach(p => { localById[p.id] = p; });
-          appState.progress = data.progress.map(p => {
-            if (p && !p.schedule && localById[p.id]) p.schedule = localById[p.id].schedule;
-            return normalizeProgress(p);
-          });
-          renderProgress();
-          onDateChange();
+
+        if (data.empty || !data.state) {
+          updateSyncBadge('', true);
+          if (isInitialLoad) {
+            isSyncing = false;
+            await pushStateToGoogleSheet(true);
+          }
+          return;
         }
-        if (Array.isArray(data.examTasks)) {
-          appState.examTasks = data.examTasks;
-          renderExamTasks();
+
+        const remoteTs = Number(data.updatedAt || data.state.updatedAt || 0);
+        // 사용자가 방금 로컬에서 수정한 직후(2초 이내)에는 원격 덮어쓰기/병합을 잠시 미룸
+        const recentlyEditedLocally = (nowTs() - lastLocalEditAt) < 2000;
+
+        if (!recentlyEditedLocally && (isInitialLoad || remoteTs > baseUpdatedAt)) {
+          appState = mergeAppStates(appState, data.state);
+          ensureStateShape();
+          baseUpdatedAt = Math.max(baseUpdatedAt, remoteTs);
+          appState.updatedAt = baseUpdatedAt;
+          persistLocalOnly();
+          refreshAllViews();
         }
-        if (data.todosByDate) {
-          Object.assign(appState.todosByDate, data.todosByDate);
-          renderTodoList();
-          renderRewardAndStreak();
-        }
-        if (data.routines) {
-          appState.routines = data.routines;
-          renderAdminRoutines();
-        }
-        saveState();
+
         updateSyncBadge('', true);
         if (!silent) alert('구글시트에서 최신 데이터를 불러왔어요!');
       } catch (e) {
+        console.warn('시트 불러오기 오류:', e);
         updateSyncBadge('', false);
-        if (!silent) alert('구글시트 데이터를 불러오지 못했습니다. 웹앱 배포 권한을 확인해 주세요.');
+        if (!silent) alert('구글시트 데이터를 불러오지 못했습니다. 웹앱 배포 권한(모든 사용자)을 확인해 주세요.');
+      } finally {
+        isSyncing = false;
       }
     }
 
     async function pushAllToGoogleSheet() {
       if (!appState.gasUrl) return alert('먼저 구글시트 Apps Script 웹앱 URL을 입력해 주세요!');
-      await postToGoogleSheet('fullBackup', appState);
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+      }
+      appState.updatedAt = nowTs();
+      persistLocalOnly();
+      await pushStateToGoogleSheet(true);
       alert('전체 학습 데이터를 구글시트로 백업했습니다!');
     }
 
-
-    function getMonthKey(dateStr) {
-      return String(dateStr || getTodayStr()).slice(0, 7); // YYYY-MM
-    }
-
+    // 월간 실천 기록
     function isDayAllCleared(dateStr) {
-      const list = appState.todosByDate[dateStr];
-      if (!Array.isArray(list) || list.length === 0) return false;
+      const rawList = appState.todosByDate[dateStr];
+      if (!Array.isArray(rawList)) return false;
+      const list = rawList.filter(item => !isDeletedItem(item));
+      if (list.length === 0) return false;
       return list.every(item => !!item.done);
     }
 
-    // 한달 단위로 리셋되는 연속 클리어 일수 계산 (선택된 날짜 또는 오늘 기준)
     function computeMonthlyStreak(referenceDateStr) {
       const refStr = referenceDateStr || document.getElementById('selectedDate').value || getTodayStr();
       const [y, m, d] = refStr.split('-').map(Number);
@@ -2243,7 +2570,6 @@
         if (isDayAllCleared(ds)) clearedDaysInMonth++;
       }
 
-      // 기준일부터 거슬러 올라가며 같은 달 안에서 연속 실천한 날짜 계산
       let streak = 0;
       for (let day = d; day >= 1; day--) {
         const ds = `${monthPrefix}-${String(day).padStart(2, '0')}`;
@@ -2292,7 +2618,6 @@
         nodes.push({ day, ds, cleared, isToday });
       }
 
-      // 달력 형태(일~토)로 배치: 화면 폭에 맞춰 칸이 자동으로 줄어들어요
       const todayStr = getTodayStr();
       const firstDow = new Date(info.year, info.month - 1, 1).getDay();
       let cells = '';
