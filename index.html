@@ -27,6 +27,7 @@
       --stitch-yellow: #ffd166;
       --stitch-mint: #6bcb77;
       --stitch-purple: #b392ac;
+      --stitch-orange: #ffa94d;
       --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -77,6 +78,7 @@
     .stitch-yellow { border-color: var(--stitch-yellow); }
     .stitch-mint { border-color: var(--stitch-mint); }
     .stitch-purple { border-color: var(--stitch-purple); }
+    .stitch-orange { border-color: var(--stitch-orange); }
 
     /* 상단 헤더 */
     header {
@@ -168,7 +170,12 @@
       align-items: center;
       gap: 6px;
       min-height: 38px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s ease;
     }
+    .word-card:active { transform: scale(0.985); }
     .word-badge {
       width: 26px;
       height: 26px;
@@ -353,6 +360,7 @@
     .btn-mint { background-color: var(--stitch-mint); color: #fff; }
     .btn-yellow { background-color: var(--stitch-yellow); color: #5a4200; }
     .btn-purple { background-color: var(--stitch-purple); color: #fff; }
+    .btn-orange { background-color: var(--stitch-orange); color: #fff; }
     .btn-outline {
       background-color: #f1f3f5;
       color: #666;
@@ -376,7 +384,7 @@
       padding: 12px 14px;
       border-radius: 18px;
       border: none;
-      background-color: #f1faf4;
+      background-color: var(--t-bg, #f1faf4);
       gap: 10px;
     }
     .todo-item.done {
@@ -393,7 +401,7 @@
       width: 26px;
       height: 26px;
       border-radius: 9px;
-      border: 2.5px solid var(--stitch-mint);
+      border: 2.5px solid var(--t-main, var(--stitch-mint));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -403,8 +411,10 @@
       flex-shrink: 0;
     }
     .todo-item.done .todo-checkbox {
-      background-color: var(--stitch-mint);
+      background-color: var(--t-main, var(--stitch-mint));
     }
+    .todo-item.todo-lecture { --t-bg: #f1f8ff; --t-main: #72c3f9; --t-text: #1d70b8; --t-tag: #d3ebfd; }
+    .todo-item.todo-book { --t-bg: #fff6ea; --t-main: #ffa94d; --t-text: #c2680a; --t-tag: #ffe3c2; }
     .todo-text-wrap {
       display: flex;
       flex-direction: column;
@@ -413,8 +423,8 @@
     .todo-subject {
       font-size: 11px;
       font-family: 'Jua', sans-serif;
-      color: #2e8b57;
-      background: #e6f7ed;
+      color: var(--t-text, #2e8b57);
+      background: var(--t-tag, #e6f7ed);
       padding: 2px 7px;
       border-radius: 8px;
       width: fit-content;
@@ -472,12 +482,14 @@
 
     /* 학습 진도 카드 */
     .progress-card {
+      --p-bg: #f1f8ff; --p-a: #72c3f9; --p-b: #4aa8ec; --p-text: #1d70b8;
       margin-bottom: 12px;
       padding: 12px 14px;
       border-radius: 18px;
       border: none;
-      background: #f1f8ff;
+      background: var(--p-bg);
     }
+    .progress-card.progress-book { --p-bg: #fff6ea; --p-a: #ffc078; --p-b: #ffa94d; --p-text: #c2680a; }
     .progress-top {
       display: flex;
       justify-content: space-between;
@@ -487,12 +499,12 @@
     .progress-name {
       font-family: 'Jua', sans-serif;
       font-size: 16px;
-      color: #2b5876;
+      color: var(--p-text);
     }
     .progress-pct {
       font-family: 'Jua', sans-serif;
       font-size: 15px;
-      color: #ff6b8b;
+      color: var(--p-text);
     }
     .bar-bg {
       width: 100%;
@@ -504,7 +516,7 @@
     }
     .bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--stitch-blue), var(--stitch-mint));
+      background: linear-gradient(90deg, var(--p-a, var(--stitch-blue)), var(--p-b, var(--stitch-mint)));
       border-radius: 10px;
       transition: width 0.3s ease;
     }
@@ -547,60 +559,81 @@
       border: none;
     }
     .zigzag-map {
-      position: relative;
-      padding: 10px 8px 18px 8px;
-      background: linear-gradient(180deg, #f7fbff 0%, #fffdf5 55%, #fff5f8 100%);
+      padding: 12px 8px 14px;
+      background: #fafbfd;
       border-radius: 20px;
       border: none;
     }
-    .zigzag-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      position: relative;
+    .cal-week, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
     }
-    .zigzag-row.rev {
-      flex-direction: row-reverse;
-    }
-    .zigzag-node {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: none;
-      background: #eceff2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .cal-week { margin-bottom: 6px; }
+    .cal-week span {
+      text-align: center;
       font-family: 'Jua', sans-serif;
-      font-size: 13px;
-      color: #777777;
+      font-size: 12px;
+      color: #9aa0aa;
+    }
+    .cal-week span:first-child { color: #e5737f; }
+    .cal-week span:last-child { color: #5fa8e0; }
+    .cal-grid { row-gap: 8px; column-gap: 0; }
+    .cal-cell { display: flex; justify-content: center; }
+    .cal-day {
+      width: 100%;
+      max-width: 40px;
+      aspect-ratio: 1 / 1;
+      border: none;
+      padding: 0;
+      border-radius: 50%;
+      background: #eef0f4;
+      color: #8a909b;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(12px, 3.6vw, 15px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-      flex-shrink: 0;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: transform 0.12s ease;
     }
-    .zigzag-node.cleared {
-      background: linear-gradient(135deg, #ffe3e3 0%, #fff3bf 100%);
-      color: #c92a2a;
+    .cal-day:active { transform: scale(0.9); }
+    .cal-day.future { background: transparent; color: #c3c8d0; }
+    .cal-day.cleared {
+      background: linear-gradient(135deg, #ff8fa3 0%, #ffb067 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(255, 143, 163, 0.38);
     }
-    .zigzag-node.today {
-      box-shadow: 0 0 0 3px rgba(114, 195, 249, 0.55);
+    .cal-day.cleared::after {
+      content: '';
+      position: absolute;
+      right: 1px;
+      top: 1px;
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 1.5px #ffd166;
     }
-    .zigzag-node .node-mark {
+    .cal-day.today { box-shadow: 0 0 0 2px #fafbfd, 0 0 0 4px var(--stitch-blue); }
+    .cal-day.today.cleared { box-shadow: 0 0 0 2px #fafbfd, 0 0 0 4px var(--stitch-blue), 0 3px 8px rgba(255, 143, 163, 0.38); }
+    .cal-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
       font-size: 11px;
-      line-height: 1;
+      color: #8a909b;
     }
-    .zigzag-connector {
-      width: 14px;
-      height: 3px;
-      border-radius: 3px;
-      background: #dde3e8;
-      flex-shrink: 0;
-    }
-    .zigzag-connector.active {
-      background: #ff8fa3;
+    .cal-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: -1px;
     }
 
     /* 시험·과제 일정 */
@@ -683,7 +716,7 @@
       border-top-right-radius: 22px;
       display: flex;
       justify-content: space-around;
-      padding: 6px 8px calc(6px + var(--safe-bottom)) 8px;
+      padding: 6px 4px calc(6px + var(--safe-bottom)) 4px;
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
       z-index: 30;
       transform: translateY(0);
@@ -703,13 +736,13 @@
       align-items: center;
       justify-content: center;
       font-family: 'Jua', sans-serif;
-      font-size: clamp(12.5px, 3.7vw, 15px);
-      letter-spacing: -0.2px;
+      font-size: clamp(13.5px, 3.9vw, 17px);
+      letter-spacing: -0.4px;
       white-space: nowrap;
-      color: #9a9a9a;
+      color: #3a3f4a;
       cursor: pointer;
-      padding: 11px 2px 8px;
-      margin: 0 2px;
+      padding: 11px 0 8px;
+      margin: 0 1px;
       border-radius: 16px;
       flex: 1;
       min-width: 0;
@@ -726,12 +759,12 @@
       transition: background-color 0.18s ease, width 0.18s ease;
     }
     .nav-item.active {
-      color: #ff6b8b;
-      background-color: #fff2f5;
+      color: #e0285a;
+      background-color: #ffe4ec;
     }
     .nav-item.active::after {
-      width: 22px;
-      background: #ff6b8b;
+      width: 24px;
+      background: #e0285a;
     }
 
     /* 모달 팝업 */
@@ -848,6 +881,22 @@
       line-height: 1.3;
     }
 
+    .seg-group { display: flex; gap: 6px; }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 4px;
+      background: #f4f5f7;
+      color: #777;
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .seg-btn.active { background: #e9def0; color: #6b4c7a; }
+
     .switch-row {
       display: flex;
       justify-content: space-between;
@@ -880,15 +929,14 @@
       </div>
 
       <!-- 오늘의 영어단어 (단어, 뜻만 간단히 + 웹 자동 수집 버튼) -->
-      <div class="word-card">
+      <div class="word-card" onclick="nextWord()" title="터치하면 다음 단어">
         <span class="word-badge" title="오늘의 영단어"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg></span>
         <div class="word-content">
           <span class="word-en" id="todayWordEn">diligent</span>
           <span class="word-ko" id="todayWordKo">부지런한, 성실한</span>
         </div>
-        <button class="word-next-btn" onclick="openNaverDict()" title="네이버 사전에서 보기" aria-label="네이버 사전에서 보기"><svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2Z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7Z"/></svg></button>
-        <button class="word-next-btn" onclick="nextWord()" title="다음 단어" aria-label="다음 단어"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="word-next-btn" onclick="fetchWebWordAuto(false)" title="웹에서 새 영단어 자동 수집" aria-label="웹에서 새 영단어 수집"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></button>
+        <button class="word-next-btn" onclick="event.stopPropagation(); openNaverDict()" title="네이버 사전에서 보기" aria-label="네이버 사전에서 보기"><svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2Z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7Z"/></svg></button>
+        <button class="word-next-btn" onclick="event.stopPropagation(); fetchWebWordAuto(false)" title="웹에서 새 영단어 자동 수집" aria-label="웹에서 새 영단어 수집"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></button>
       </div>
     </header>
 
@@ -938,11 +986,11 @@
           <div id="lectureProgressList"></div>
         </div>
 
-        <div class="stitch-box stitch-mint">
+        <div class="stitch-box stitch-orange">
           <div class="section-header">
             <h2 class="section-title">📘 문제집 진도</h2>
             <div style="display:flex; gap:6px;">
-              <button class="btn-cute btn-mint" onclick="openProgressModal('문제집')">+ 추가</button>
+              <button class="btn-cute btn-orange" onclick="openProgressModal('문제집')">+ 추가</button>
               <button class="btn-cute btn-outline" onclick="openProgressEditPicker('문제집')">✏️ 수정</button>
             </div>
           </div>
@@ -1120,6 +1168,7 @@
       </h3>
       <input type="hidden" id="editProgressId" />
       <input type="hidden" id="progressTypeInput" />
+      <input type="hidden" id="progressScheduleInput" value="daily" />
       <div class="form-group">
         <label>제목</label>
         <input type="text" id="progressNameInput" class="form-control" placeholder="강의명 또는 책 제목" />
@@ -1133,7 +1182,15 @@
         <input type="number" id="progressCurrentInput" class="form-control" value="0" min="0" />
       </div>
       <div class="form-group">
-        <label>하루 할당량 (강 또는 쪽)</label>
+        <label>할 일 부여</label>
+        <div class="seg-group" id="progressScheduleGroup">
+          <button type="button" class="seg-btn active" data-v="daily" onclick="setProgressSchedule('daily')">매일</button>
+          <button type="button" class="seg-btn" data-v="weekday" onclick="setProgressSchedule('weekday')">주중 (월~금)</button>
+          <button type="button" class="seg-btn" data-v="weekend" onclick="setProgressSchedule('weekend')">주말 (토·일)</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>할당량 (부여된 날마다 할 강 또는 쪽)</label>
         <input type="number" id="progressDailyInput" class="form-control" value="1" min="1" />
       </div>
       <button class="btn-cute btn-blue" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveProgressItem()">저장하기</button>
@@ -1267,11 +1324,15 @@
     if (!appState.routines || typeof appState.routines !== 'object' || Array.isArray(appState.routines)) appState.routines = {};
     if (!appState.todosByDate || typeof appState.todosByDate !== 'object' || Array.isArray(appState.todosByDate)) appState.todosByDate = {};
     if (!Array.isArray(appState.progress)) appState.progress = [];
-    appState.progress = appState.progress.map(p => {
-      if (p && p.type === '책') p.type = '문제집';
-      if (p && (!Number.isInteger(p.dailyTarget) || p.dailyTarget < 1)) p.dailyTarget = 1;
+    const SCHEDULE_LABELS = { daily: '매일', weekday: '주중', weekend: '주말' };
+    function normalizeProgress(p) {
+      if (!p) return p;
+      if (p.type === '책') p.type = '문제집';
+      if (!Number.isInteger(p.dailyTarget) || p.dailyTarget < 1) p.dailyTarget = 1;
+      if (!SCHEDULE_LABELS[p.schedule]) p.schedule = 'daily';
       return p;
-    });
+    }
+    appState.progress = appState.progress.map(normalizeProgress);
     if (!Array.isArray(appState.alarms)) appState.alarms = [];
     if (!Array.isArray(appState.examTasks)) appState.examTasks = [];
 
@@ -1579,6 +1640,14 @@
       }
     }, { passive: true });
 
+    // 진도 할 일 부여 요일: 매일 / 주중(월~금) / 주말(토·일)
+    function isProgressDay(p, dateStr) {
+      const dayKor = getDayKorean(dateStr);
+      const weekend = dayKor === '토' || dayKor === '일';
+      const sch = p.schedule || 'daily';
+      return sch === 'daily' || (sch === 'weekend' ? weekend : !weekend);
+    }
+
     // 3. 할 일 (추가 및 수정 버튼 제공)
     function onDateChange() {
       const dateStr = document.getElementById('selectedDate').value;
@@ -1595,8 +1664,15 @@
         }));
       }
 
-      const todoList = appState.todosByDate[dateStr];
+      let todoList = appState.todosByDate[dateStr];
+      // 매일/주중/주말 설정에 맞지 않는 날의 미완료 진도 할 일은 제외
+      todoList = appState.todosByDate[dateStr] = todoList.filter(t => {
+        if (!t.progressId || t.done) return true;
+        const pp = appState.progress.find(x => x.id === t.progressId);
+        return !pp || isProgressDay(pp, dateStr);
+      });
       appState.progress.forEach((p, idx) => {
+        if (!isProgressDay(p, dateStr)) return;
         const unit = p.type === '강의' ? '강' : '쪽';
         const daily = Math.max(1, p.dailyTarget || 1);
         const title = `${p.name} 진도 ${daily}${unit} 하기`;
@@ -1649,6 +1725,13 @@
       renderTodoList();
     }
 
+    // 진도 연동 할 일은 강의/문제집 색으로 표시
+    function getTodoTypeClass(item) {
+      const p = item.progressId ? appState.progress.find(x => x.id === item.progressId) : null;
+      const type = p ? p.type : (item.subject === '강의' || item.subject === '문제집' ? item.subject : '');
+      return type === '강의' ? ' todo-lecture' : type === '문제집' ? ' todo-book' : '';
+    }
+
     function renderTodoList() {
       const dateStr = document.getElementById('selectedDate').value;
       const list = appState.todosByDate[dateStr] || [];
@@ -1665,7 +1748,7 @@
 
       list.forEach(item => {
         const li = document.createElement('li');
-        li.className = 'todo-item' + (item.done ? ' done' : '');
+        li.className = 'todo-item' + getTodoTypeClass(item) + (item.done ? ' done' : '');
         li.innerHTML = `
           <div class="todo-left" onclick="toggleTodo('${item.id}')">
             <div class="todo-checkbox">${item.done ? '✔' : ''}</div>
@@ -1809,7 +1892,7 @@
         const unit = p.type === '강의' ? '강' : '쪽';
         const daily = Math.max(1, p.dailyTarget || 1);
         const card = document.createElement('div');
-        card.className = 'progress-card';
+        card.className = 'progress-card' + (p.type === '강의' ? '' : ' progress-book');
         card.innerHTML = `
           <div class="progress-top">
             <span class="progress-name">${escapeHtml(p.name)}</span>
@@ -1817,7 +1900,7 @@
           </div>
           <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
           <div class="progress-controls">
-            <span>${p.current} / ${p.total}${unit} · 하루 ${daily}${unit}</span>
+            <span>${p.current} / ${p.total}${unit} · ${SCHEDULE_LABELS[p.schedule] || '매일'} ${daily}${unit}</span>
             <div style="display:flex; gap:5px;">
               <button class="mini-btn" onclick="updateProgress('${p.id}', -${daily})">-${daily}</button>
               <button class="mini-btn" onclick="updateProgress('${p.id}', ${daily})">+${daily}</button>
@@ -1829,6 +1912,11 @@
         if (p.type === '강의') lecWrap.appendChild(card);
         else bookWrap.appendChild(card);
       });
+    }
+
+    function setProgressSchedule(v) {
+      document.getElementById('progressScheduleInput').value = v;
+      document.querySelectorAll('#progressScheduleGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.v === v));
     }
 
     function openProgressEditPicker(type) {
@@ -1848,12 +1936,14 @@
         document.getElementById('progressTotalInput').value = item ? item.total : 20;
         document.getElementById('progressCurrentInput').value = item ? item.current : 0;
         document.getElementById('progressDailyInput').value = item ? (item.dailyTarget || 1) : 1;
+        setProgressSchedule(item && item.schedule ? item.schedule : 'daily');
       } else {
         document.getElementById('progressModalTitle').textContent = `➕ ${type} 진도 추가`;
         document.getElementById('progressNameInput').value = '';
         document.getElementById('progressTotalInput').value = type === '강의' ? '20' : '200';
         document.getElementById('progressCurrentInput').value = '0';
         document.getElementById('progressDailyInput').value = '1';
+        setProgressSchedule('daily');
       }
       document.getElementById('progressModal').classList.add('show');
     }
@@ -1865,6 +1955,7 @@
       const total = Math.max(1, parseInt(document.getElementById('progressTotalInput').value, 10) || 1);
       const current = Math.max(0, Math.min(total, parseInt(document.getElementById('progressCurrentInput').value, 10) || 0));
       const dailyTarget = Math.max(1, parseInt(document.getElementById('progressDailyInput').value, 10) || 1);
+      const schedule = document.getElementById('progressScheduleInput').value || 'daily';
       if (!name) return alert('제목을 입력해 주세요!');
 
       let target = null;
@@ -1876,9 +1967,10 @@
           target.total = total;
           target.current = current;
           target.dailyTarget = dailyTarget;
+          target.schedule = schedule;
         }
       } else {
-        target = { id: 'p_' + Date.now(), type, name, total, current, dailyTarget };
+        target = { id: 'p_' + Date.now(), type, name, total, current, dailyTarget, schedule };
         appState.progress.push(target);
       }
 
@@ -2091,8 +2183,14 @@
           renderWord();
         }
         if (data.progress && data.progress.length > 0) {
-          appState.progress = data.progress;
+          const localById = {};
+          appState.progress.forEach(p => { localById[p.id] = p; });
+          appState.progress = data.progress.map(p => {
+            if (p && !p.schedule && localById[p.id]) p.schedule = localById[p.id].schedule;
+            return normalizeProgress(p);
+          });
           renderProgress();
+          onDateChange();
         }
         if (Array.isArray(data.examTasks)) {
           appState.examTasks = data.examTasks;
@@ -2194,30 +2292,19 @@
         nodes.push({ day, ds, cleared, isToday });
       }
 
-      // 날짜별 실천 기록을 5개씩 배치
-      const chunkSize = 5;
-      let htmlRows = '';
-      for (let r = 0; r < nodes.length; r += chunkSize) {
-        const rowIndex = Math.floor(r / chunkSize);
-        const isReversed = rowIndex % 2 === 1;
-        const slice = nodes.slice(r, r + chunkSize);
-
-        const itemsHtml = slice.map((n, idx) => {
-          const nodeHtml = `
-            <div class="zigzag-node ${n.cleared ? 'cleared' : ''} ${n.isToday ? 'today' : ''}" onclick="jumpToDate('${n.ds}')" title="${n.ds}의 할 일 기록 보기">
-              <span>${n.day}일</span>
-              <span class="node-mark">${n.cleared ? '⭐' : '·'}</span>
-            </div>
-          `;
-          const connHtml = idx < slice.length - 1
-            ? `<div class="zigzag-connector ${n.cleared ? 'active' : ''}"></div>`
-            : '';
-          return nodeHtml + connHtml;
-        }).join('');
-
-        htmlRows += `<div class="zigzag-row ${isReversed ? 'rev' : ''}">${itemsHtml}</div>`;
-      }
-      mapEl.innerHTML = htmlRows;
+      // 달력 형태(일~토)로 배치: 화면 폭에 맞춰 칸이 자동으로 줄어들어요
+      const todayStr = getTodayStr();
+      const firstDow = new Date(info.year, info.month - 1, 1).getDay();
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += '<div class="cal-cell"></div>';
+      nodes.forEach(n => {
+        const cls = 'cal-day' + (n.cleared ? ' cleared' : '') + (n.isToday ? ' today' : '') + (n.ds > todayStr ? ' future' : '');
+        cells += `<div class="cal-cell"><button type="button" class="${cls}" onclick="jumpToDate('${n.ds}')" title="${n.ds}의 할 일 기록 보기" aria-label="${n.day}일">${n.day}</button></div>`;
+      });
+      mapEl.innerHTML = `
+        <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="cal-grid">${cells}</div>
+        <div class="cal-legend"><span><i style="background:linear-gradient(135deg,#ff8fa3,#ffb067)"></i>모두 완료</span><span><i style="background:#eef0f4"></i>미완료</span><span><i style="box-shadow:0 0 0 2px var(--stitch-blue);margin-right:6px"></i>오늘</span></div>`;
     }
 
     function jumpToDate(dateStr) {
