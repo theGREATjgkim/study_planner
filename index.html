@@ -338,6 +338,11 @@
       background-color: #d3ebfd;
       color: #1d70b8;
     }
+    .week-swipe-box { touch-action: pan-y; }
+    .day-pills.week-slide-next { animation: weekSlideNext 0.22s ease; }
+    .day-pills.week-slide-prev { animation: weekSlidePrev 0.22s ease; }
+    @keyframes weekSlideNext { from { opacity: 0.2; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes weekSlidePrev { from { opacity: 0.2; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
 
     /* 버튼 */
     .btn-cute {
@@ -543,7 +548,7 @@
       gap: 6px;
     }
 
-    /* 월간 실천 기록 & 연속 학습 보상 */
+    /* 월간 기록 & 누적 학습 보상 */
     .reward-summary-box {
       display: flex;
       justify-content: space-between;
@@ -571,7 +576,7 @@
       border: none;
     }
 
-    /* 연속 학습 보상 트랙 (30일, 60일, 100일) */
+    /* 누적 학습 보상 트랙 (30일, 60일, 100일) */
     .milestone-section {
       background: #fff9f2;
       border-radius: 18px;
@@ -1026,7 +1031,7 @@
       <div class="header-top">
         <h1 class="app-title"><span id="headerTitleText">은우의 공부</span></h1>
         <div class="header-actions">
-          <button id="streakTopBadge" class="streak-badge" onclick="switchTab('reward')" title="이달의 실천 기록 보기">🔥 연속 0일</button>
+          <button id="streakTopBadge" class="streak-badge" onclick="switchTab('reward')" title="기록·보상 보기">📚 누적 0일</button>
           <button id="syncStatusBtn" class="sync-badge offline" onclick="pullFromGoogleSheet(false)" title="구글시트 동기화 상태 (터치 시 즉시 불러오기)">🔴</button>
           <button class="icon-btn" onclick="openSettingsPopup()" title="설정 팝업">⚙️</button>
         </div>
@@ -1048,7 +1053,7 @@
     <main>
       <!-- 1. 할 일 탭 -->
       <section id="tab-checklist" class="tab-page active">
-        <div class="stitch-box stitch-blue">
+        <div class="stitch-box stitch-blue week-swipe-box" id="weekSwipeBox">
           <div class="date-bar">
             <input type="date" id="selectedDate" class="date-input" onchange="onDateChange()" />
             <div style="display:flex; gap:6px;">
@@ -1122,35 +1127,35 @@
         <div id="examTaskList" class="exam-list"></div>
       </section>
 
-      <!-- 4. 이달의 실천 기록 -->
+      <!-- 4. 기록·보상 -->
       <section id="tab-reward" class="tab-page">
         <div class="stitch-box stitch-pink">
           <div class="section-header">
-            <h2 class="section-title">🌷 이달의 실천</h2>
+            <h2 class="section-title">🌷 기록·보상</h2>
             <span class="reward-month-label" id="rewardMonthBadge">2026년 11월</span>
           </div>
           <div class="reward-summary-box">
             <div>
-              <div style="font-size:12px; color:#666;">누적 연속 실천 기록</div>
-              <div class="reward-streak-big" id="rewardStreakText">🔥 연속 0일</div>
+              <div style="font-size:12px; color:#666;">차곡차곡 쌓인 누적 학습일</div>
+              <div class="reward-streak-big" id="rewardStreakText">📚 누적 0일</div>
             </div>
             <div style="text-align:right; font-size:13px; color:#555;">
-              <div id="rewardClearedCount">이달 완료 0일</div>
-              <div style="font-size:11px; color:#888;" id="rewardBestText">최고 기록 0일</div>
+              <div id="rewardClearedCount">이번 달 완료 0일</div>
+              <div style="font-size:11px; color:#888;" id="rewardBestText">하루하루 쌓아 가요!</div>
             </div>
           </div>
 
-          <!-- 30일 / 60일 / 100일 연속 학습 보상 -->
+          <!-- 30일 / 60일 / 100일 누적 학습 보상 -->
           <div class="milestone-section">
             <div class="milestone-header">
-              <span class="milestone-title">🎁 연속 학습 보상 미션</span>
+              <span class="milestone-title">🎁 누적 학습 보상 미션</span>
               <span class="milestone-sub">달성 시 선물을 받아요!</span>
             </div>
             <div class="milestone-list" id="milestoneRewardList"></div>
           </div>
 
           <p style="font-size:13px; color:#666; margin:0 0 12px 0;">
-            하루의 할 일을 모두 완료하면 달력에 별이 표시돼요.
+            하루의 할 일을 모두 완료하면 달력에 표시돼요. 연속으로 공부하지 않아도 완료한 날이 차곡차곡 누적돼요.
           </p>
           <div class="zigzag-map" id="zigzagMapContainer"></div>
         </div>
@@ -1169,7 +1174,7 @@
         <span class="nav-label">시험·과제</span>
       </button>
       <button class="nav-item" data-tab="reward" onclick="switchTab('reward')">
-        <span class="nav-label">이달의 실천</span>
+        <span class="nav-label">기록·보상</span>
       </button>
     </nav>
   </div>
@@ -1287,7 +1292,7 @@
   <div id="milestoneModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'milestoneModal')">
     <div class="modal-box">
       <h3 class="modal-title">
-        <span id="milestoneModalTitle">🎁 연속 학습 보상 설정</span>
+        <span id="milestoneModalTitle">🎁 누적 학습 보상 설정</span>
         <button class="mini-btn" onclick="closeModal('milestoneModal')">닫기</button>
       </h3>
       <input type="hidden" id="editMilestoneDays" />
@@ -1486,6 +1491,7 @@
       return {
         ...t,
         done: !!t.done,
+        doneUpdatedAt: getItemTs({ updatedAt: t.doneUpdatedAt }, getItemTs(t, fallbackTs)),
         deleted: !!t.deleted,
         updatedAt: getItemTs(t, fallbackTs)
       };
@@ -1853,7 +1859,7 @@
       swipeArea.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
         if (document.querySelector('.modal-backdrop.show')) return;
-        if (e.target.closest('input, textarea, select, button, .day-pills, .zigzag-map')) return;
+        if (e.target.closest('input, textarea, select, button, .day-pills, .week-swipe-box, .zigzag-map')) return;
 
         const t = e.touches[0];
         startX = t.clientX;
@@ -2046,11 +2052,62 @@
       });
     }
 
+    // 전주 / 다음주 이동 (같은 요일 유지)
+    function shiftWeek(deltaWeeks) {
+      const input = document.getElementById('selectedDate');
+      const cur = input.value || getTodayStr();
+      input.value = shiftDateStr(cur, deltaWeeks * 7);
+      const pills = document.getElementById('dayPills');
+      if (pills) {
+        pills.classList.remove('week-slide-next', 'week-slide-prev');
+        void pills.offsetWidth;
+        pills.classList.add(deltaWeeks > 0 ? 'week-slide-next' : 'week-slide-prev');
+      }
+      onDateChange();
+    }
+
+    (function initWeekSwipe() {
+      const box = document.getElementById('weekSwipeBox');
+      if (!box) return;
+      let sx = 0, sy = 0, st = 0, tracking = false;
+
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (document.querySelector('.modal-backdrop.show')) return;
+        if (e.target.closest('input, textarea, select')) return;
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY; st = Date.now();
+        tracking = true;
+      }, { passive: true });
+
+      box.addEventListener('touchmove', (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        if (Math.abs(t.clientY - sy) > 14 && Math.abs(t.clientY - sy) > Math.abs(t.clientX - sx)) tracking = false;
+      }, { passive: true });
+
+      box.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        const velocity = Math.abs(dx) / Math.max(1, Date.now() - st);
+        const okDist = Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.4;
+        const okFlick = Math.abs(dx) >= 32 && velocity >= 0.4 && Math.abs(dx) > Math.abs(dy) * 1.5;
+        if (!okDist && !okFlick) return;
+        shiftWeek(dx < 0 ? 1 : -1);   // 왼쪽으로 밀면 다음주, 오른쪽으로 밀면 전주
+      }, { passive: true });
+    })();
+
     function selectDayOfWeek(targetDayKor) {
       const currentStr = document.getElementById('selectedDate').value;
       const [y, m, d] = currentStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const diff = DAYS.indexOf(targetDayKor) - dt.getDay();
+      // 화면 요일 순서(월~일)에 맞춰 월요일 시작 주 기준으로 이동
+      const mondayIdx = d => (d + 6) % 7;
+      const diff = mondayIdx(DAYS.indexOf(targetDayKor)) - mondayIdx(dt.getDay());
       dt.setDate(dt.getDate() + diff);
       const offset = dt.getTimezoneOffset() * 60000;
       document.getElementById('selectedDate').value = new Date(dt.getTime() - offset).toISOString().split('T')[0];
@@ -2356,7 +2413,8 @@
       if (!item || isDeletedItem(item)) return;
 
       item.done = !item.done;
-      item.updatedAt = nowTs();
+      item.doneUpdatedAt = nowTs();
+      item.updatedAt = item.doneUpdatedAt;
 
       if (item.progressId) {
         const progress = appState.progress.find(p => p.id === item.progressId && !isDeletedItem(p));
@@ -2399,9 +2457,13 @@
         }
       }
 
-      appState.todosByDate[dateStr] = list.map(t =>
-        t.id === id ? { ...t, deleted: true, updatedAt: ts } : t
-      );
+      appState.todosByDate[dateStr] = list.map(t => {
+        if (t.id !== id) return t;
+        const skipped = !t.done && isPlannedTodo(t, dateStr);
+        return skipped
+          ? { ...t, deleted: true, skipped: true, updatedAt: ts }
+          : { ...t, deleted: true, updatedAt: ts };
+      });
       saveState();
       renderTodoList();
       renderRewardAndStreak(true);
@@ -2765,17 +2827,26 @@
         }
         const lTs = getItemTs(localItem, 0);
         const rTs = getItemTs(remoteItem, 0);
+        let mergedItem;
         if (lTs > rTs) {
-          map.set(localItem.id, localItem);
+          mergedItem = { ...remoteItem, ...localItem };
         } else if (rTs > lTs) {
-          map.set(localItem.id, remoteItem);
+          mergedItem = { ...localItem, ...remoteItem };
         } else {
-          map.set(localItem.id, {
-            ...remoteItem,
-            ...localItem,
-            deleted: !!(localItem.deleted || remoteItem.deleted)
-          });
+          mergedItem = { ...remoteItem, ...localItem };
         }
+
+        // 할 일의 완료 여부는 제목/과목 수정 시각과 분리해 병합한다.
+        // 한 기기에서 체크한 값이 다른 기기의 오래된 항목 정보에 덮이지 않도록 한다.
+        if (normalizer === normalizeTodo) {
+          const lDoneTs = Number(localItem.doneUpdatedAt || localItem.updatedAt || 0);
+          const rDoneTs = Number(remoteItem.doneUpdatedAt || remoteItem.updatedAt || 0);
+          const doneSource = lDoneTs >= rDoneTs ? localItem : remoteItem;
+          mergedItem.done = !!doneSource.done;
+          mergedItem.doneUpdatedAt = Math.max(lDoneTs, rDoneTs);
+        }
+        mergedItem.deleted = !!(localItem.deleted || remoteItem.deleted);
+        map.set(localItem.id, mergedItem);
       });
 
       return Array.from(map.values());
@@ -2977,7 +3048,7 @@
         const remoteTs = Number(data.updatedAt || data.state.updatedAt || 0);
         const recentlyEditedLocally = (nowTs() - lastLocalEditAt) < 2000;
 
-        if (!recentlyEditedLocally && (isInitialLoad || remoteTs > baseUpdatedAt)) {
+        if (!recentlyEditedLocally) {
           appState = mergeAppStates(appState, data.state);
           ensureStateShape();
           baseUpdatedAt = Math.max(baseUpdatedAt, remoteTs);
@@ -3009,12 +3080,31 @@
       alert('전체 학습 데이터를 구글시트로 백업했습니다!');
     }
 
-    // 월간 실천 기록 및 누적 연속 학습 계산 (30일, 60일, 100일 보상)
+    // 월간 기록 및 누적 학습일 계산 (30일, 60일, 100일 보상)
+    // 요일별 계획 / 반복 / 진도에서 만들어진 '계획된 할일'인지 판별 (직접 한 번만 추가한 할일은 제외)
+    function isPlannedTodo(item, dateStr) {
+      if (!item) return false;
+      if (item.progressId || item.recurringId) return true;
+      return typeof item.id === 'string' && item.id.startsWith(`t_${dateStr}_`);
+    }
+
     function isDayAllCleared(dateStr) {
+      // 아직 오지 않은 날짜는 미리 체크해 두어도 누적일수에 포함하지 않음
+      if (dateStr > getTodayStr()) return false;
+
       const rawList = appState.todosByDate[dateStr];
       if (!Array.isArray(rawList)) return false;
       const list = rawList.filter(item => !isDeletedItem(item));
       if (list.length === 0) return false;
+
+      // 계획된 할일을 완료하지 않은 채 삭제(건너뛰기)하면 그날은 인정하지 않음
+      // (같은 내용의 할일이 다시 등록되어 있으면 그 항목의 완료 여부로 판단)
+      const hasSkippedPlanned = rawList.some(item =>
+        isDeletedItem(item) && item.skipped === true && !item.done &&
+        !list.some(a => a.title === item.title && (a.subject || '') === (item.subject || ''))
+      );
+      if (hasSkippedPlanned) return false;
+
       return list.every(item => !!item.done);
     }
 
@@ -3027,35 +3117,10 @@
       return `${yy}-${mm}-${dd}`;
     }
 
-    function computeAllTimeStreakStats() {
-      const todayStr = getTodayStr();
-      const allDates = Object.keys(appState.todosByDate || {}).sort();
-      const clearedSet = new Set(allDates.filter(ds => isDayAllCleared(ds)));
-
-      // 현재 진행 중인 연속 학습 일수 (오늘 완료했으면 오늘부터 역산, 오늘 미완료면 어제부터 역산)
-      let currentStreak = 0;
-      let cursor = clearedSet.has(todayStr) ? todayStr : shiftDateStr(todayStr, -1);
-      while (clearedSet.has(cursor)) {
-        currentStreak++;
-        cursor = shiftDateStr(cursor, -1);
-      }
-
-      // 역대 최고 연속 학습 일수 계산
-      let bestStreak = currentStreak;
-      const sortedCleared = Array.from(clearedSet).sort();
-      let run = 0;
-      let prevDate = null;
-      sortedCleared.forEach(ds => {
-        if (prevDate && shiftDateStr(prevDate, 1) === ds) {
-          run++;
-        } else {
-          run = 1;
-        }
-        if (run > bestStreak) bestStreak = run;
-        prevDate = ds;
-      });
-
-      return { currentStreak, bestStreak };
+    function computeAccumulatedLearningStats() {
+      const allDates = Object.keys(appState.todosByDate || {});
+      const totalLearningDays = allDates.filter(ds => isDayAllCleared(ds)).length;
+      return { totalLearningDays };
     }
 
     function computeMonthlyStats(referenceDateStr) {
@@ -3076,11 +3141,11 @@
     function renderRewardAndStreak(silent = true) {
       const refStr = document.getElementById('selectedDate').value || getTodayStr();
       const monthInfo = computeMonthlyStats(refStr);
-      const streakStats = computeAllTimeStreakStats();
+      const learningStats = computeAccumulatedLearningStats();
 
       const topBadge = document.getElementById('streakTopBadge');
       if (topBadge) {
-        topBadge.textContent = `🔥 연속 ${streakStats.currentStreak}일`;
+        topBadge.textContent = `📚 누적 ${learningStats.totalLearningDays}일`;
       }
 
       const monthBadge = document.getElementById('rewardMonthBadge');
@@ -3090,20 +3155,20 @@
 
       const streakText = document.getElementById('rewardStreakText');
       if (streakText) {
-        streakText.textContent = `🔥 연속 ${streakStats.currentStreak}일`;
+        streakText.textContent = `📚 누적 ${learningStats.totalLearningDays}일`;
       }
 
       const clearedCountEl = document.getElementById('rewardClearedCount');
       if (clearedCountEl) {
-        clearedCountEl.textContent = `이달 완료 ${monthInfo.clearedDaysInMonth}일`;
+        clearedCountEl.textContent = `이번 달 완료 ${monthInfo.clearedDaysInMonth}일`;
       }
 
       const bestTextEl = document.getElementById('rewardBestText');
       if (bestTextEl) {
-        bestTextEl.textContent = `최고 기록 ${streakStats.bestStreak}일`;
+        bestTextEl.textContent = '하루하루 쌓아 가요!';
       }
 
-      renderMilestoneRewards(streakStats, silent);
+      renderMilestoneRewards(learningStats, silent);
 
       const mapEl = document.getElementById('zigzagMapContainer');
       if (!mapEl) return;
@@ -3131,15 +3196,15 @@
         <div class="cal-legend"><span><i style="background:linear-gradient(135deg,#ff8fa3,#ffb067)"></i>모두 완료</span><span><i style="background:#eef0f4"></i>미완료</span><span><i style="box-shadow:0 0 0 2px var(--stitch-blue);margin-right:6px"></i>오늘</span></div>`;
     }
 
-    function renderMilestoneRewards(streakStats, silent = true) {
+    function renderMilestoneRewards(learningStats, silent = true) {
       const container = document.getElementById('milestoneRewardList');
       if (!container) return;
 
-      const progressDays = Math.max(streakStats.currentStreak, streakStats.bestStreak);
+      const progressDays = learningStats.totalLearningDays;
       container.innerHTML = (appState.milestones || []).map(m => {
         const unlocked = progressDays >= m.days;
         const pct = Math.min(100, Math.round((progressDays / m.days) * 100));
-        const remain = Math.max(0, m.days - streakStats.currentStreak);
+        const remain = Math.max(0, m.days - progressDays);
         const statusText = unlocked
           ? (m.claimed ? '수령 완료!' : '달성 완료!')
           : `${remain}일 남음`;
@@ -3157,7 +3222,7 @@
               <div class="milestone-medal">${m.medal}</div>
               <div class="milestone-info">
                 <div class="milestone-top-row">
-                  <span class="milestone-days-tag">${m.days}일 연속 학습</span>
+                  <span class="milestone-days-tag">누적 ${m.days}일 학습</span>
                   <span class="milestone-status-pill">${statusText}</span>
                 </div>
                 <div class="milestone-reward-text">${escapeHtml(m.reward)}</div>
@@ -3177,10 +3242,10 @@
       }).join('');
 
       if (!silent) {
-        const newlyReached = (appState.milestones || []).find(m => streakStats.currentStreak === m.days && !m.claimed);
+        const newlyReached = (appState.milestones || []).find(m => progressDays === m.days && !m.claimed);
         if (newlyReached) {
           setTimeout(() => {
-            showPraisePopup(`🎉 ${newlyReached.days}일 연속 학습 달성!`);
+            showPraisePopup(`🎉 누적 ${newlyReached.days}일 학습 달성!`);
           }, 900);
         }
       }
@@ -3200,7 +3265,7 @@
       const target = (appState.milestones || []).find(m => m.days === days);
       if (!target) return;
       document.getElementById('editMilestoneDays').value = days;
-      document.getElementById('milestoneModalTitle').textContent = `🎁 ${days}일 연속 학습 보상 수정`;
+      document.getElementById('milestoneModalTitle').textContent = `🎁 누적 ${days}일 학습 보상 수정`;
       document.getElementById('milestoneRewardInput').value = target.reward || '';
       document.getElementById('milestoneModal').classList.add('show');
     }
