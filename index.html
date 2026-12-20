@@ -674,6 +674,29 @@
       gap: 6px;
     }
 
+    /* 학습 진도 휴지통 아이콘 · 완료 현황 */
+    .prog-trash-btn { position: relative; width: 32px; height: 32px; border-radius: 12px; flex-shrink: 0; align-self: center; }
+    .prog-trash-btn svg { width: 17px; height: 17px; }
+    .trash-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #e5484d; color: #fff; font-family: 'Jua', sans-serif; font-size: 11px; line-height: 16px; text-align: center; }
+    .done-title { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+    .done-title > svg { width: 22px; height: 22px; fill: #ffe9a8; stroke: #d9960a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .done-count { background: var(--stitch-yellow); color: #7a5200; border-radius: 10px; padding: 0 9px; font-size: 14px; line-height: 21px; }
+    #doneToggleBtn svg { transition: transform .2s; transform: rotate(180deg); }
+    #doneToggleBtn:not(.open) svg { transform: none; }
+    .done-stats { display: flex; gap: 6px; margin-bottom: 8px; }
+    .done-stat { flex: 1; text-align: center; background: #fff8e1; border-radius: 12px; padding: 6px 2px; }
+    .done-stat b { display: block; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 20px; color: #b36b00; line-height: 1.2; }
+    .done-stat span { font-size: 12px; color: #7a6a4a; }
+    .done-card { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 8px 8px 8px 10px; border-radius: 14px; background: #f1f8ff; }
+    .done-card.book { background: #fff6ea; }
+    .done-medal { width: 38px; height: 38px; border-radius: 50%; background: var(--stitch-yellow); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 0 rgba(217,150,10,.35); }
+    .done-medal svg { width: 21px; height: 21px; fill: #fff3c4; stroke: #7a5200; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .done-info { flex: 1; min-width: 0; }
+    .done-name { font-family: 'Jua', sans-serif; font-size: 15px; color: #333; line-height: 1.3; word-break: keep-all; }
+    .done-meta { font-size: 12px; color: #666; margin-top: 1px; }
+    .done-more { display: block; width: 100%; border: none; background: transparent; font-family: 'Jua', sans-serif; font-size: 14px; color: #b36b00; padding: 6px 0 2px; cursor: pointer; }
+    .trash-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #f6f7f9; }
+
     /* 월간 기록 & 누적 학습 보상 */
     .reward-summary-box {
       display: flex;
@@ -1544,6 +1567,7 @@
             <div style="display:flex; gap:6px;">
               <button class="btn-cute btn-blue" onclick="openProgressModal('강의')">+ 추가</button>
               <button class="btn-cute btn-outline" onclick="openProgressEditPicker('강의')">✏️ 수정</button>
+              <button class="icon-action prog-trash-btn" onclick="openProgressTrash('강의')" aria-label="강의 휴지통" title="휴지통"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="trash-badge" id="trashBadgeLec" style="display:none">0</span></button>
             </div>
           </div>
           <div id="lectureProgressList"></div>
@@ -1555,9 +1579,18 @@
             <div style="display:flex; gap:6px;">
               <button class="btn-cute btn-orange" onclick="openProgressModal('문제집')">+ 추가</button>
               <button class="btn-cute btn-outline" onclick="openProgressEditPicker('문제집')">✏️ 수정</button>
+              <button class="icon-action prog-trash-btn" onclick="openProgressTrash('문제집')" aria-label="문제집 휴지통" title="휴지통"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="trash-badge" id="trashBadgeBook" style="display:none">0</span></button>
             </div>
           </div>
           <div id="bookProgressList"></div>
+        </div>
+
+        <div class="stitch-box stitch-yellow" id="completedBox">
+          <div class="section-header">
+            <h2 class="section-title done-title" role="button" tabindex="0" onclick="toggleCompletedBox()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCompletedBox()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg> 완료 현황 <span class="done-count" id="doneCount">0</span></h2>
+            <button class="icon-action" id="doneToggleBtn" onclick="toggleCompletedBox()" aria-label="완료 현황 접기/펴기" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+          <div id="completedBody"></div>
         </div>
       </section>
 
@@ -1815,12 +1848,20 @@
         </select>
         <input type="text" id="progressSubjectCustom" class="form-control" placeholder="과목 직접 입력" style="display:none; margin-top:6px;" />
       </div>
+      <input type="hidden" id="progressUnitInput" value="쪽" />
+      <div class="form-group" id="progressUnitRow" style="display:none;">
+        <label>진도 단위</label>
+        <div class="seg-group" id="progressUnitGroup">
+          <button type="button" class="seg-btn active" data-v="쪽" onclick="setProgressUnit('쪽')">쪽</button>
+          <button type="button" class="seg-btn" data-v="강" onclick="setProgressUnit('강')">강</button>
+        </div>
+      </div>
       <div class="form-group">
-        <label>전체 분량 (강 수 또는 페이지 수)</label>
+        <label id="progressTotalLabel">전체 분량 (강 수 또는 페이지 수)</label>
         <input type="number" id="progressTotalInput" class="form-control" value="20" min="1" />
       </div>
       <div class="form-group">
-        <label>현재 완료한 분량</label>
+        <label id="progressCurrentLabel">현재 완료한 분량</label>
         <input type="number" id="progressCurrentInput" class="form-control" value="0" min="0" />
       </div>
       <div class="form-group">
@@ -1846,10 +1887,22 @@
       </div>
       <div id="progressStartInputRow" style="margin-bottom:12px;"><label for="progressStartInput" style="display:block;font-weight:700;margin-bottom:4px;">📅 시작 날짜</label><input type="date" id="progressStartInput" class="form-control" /></div>
 <div class="form-group">
-        <label>할당량 (부여된 날마다 할 강 또는 쪽)</label>
+        <label id="progressDailyLabel">할당량 (부여된 날마다 할 강 또는 쪽)</label>
         <input type="number" id="progressDailyInput" class="form-control" value="1" min="1" />
       </div>
       <button class="btn-cute btn-blue" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveProgressItem()">저장하기</button>
+    </div>
+  </div>
+
+  <!-- 학습 진도 휴지통 모달 -->
+  <div id="progressTrashModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'progressTrashModal')">
+    <div class="modal-box">
+      <h3 class="modal-title">
+        <span id="progressTrashTitle">휴지통</span>
+        <button class="mini-btn" onclick="closeModal('progressTrashModal')">닫기</button>
+      </h3>
+      <div id="progressTrashList"></div>
+      <button class="btn-cute btn-outline" id="progressTrashEmptyBtn" style="width:100%; justify-content:center; margin-top:10px;" onclick="emptyProgressTrash()">휴지통 비우기</button>
     </div>
   </div>
 
@@ -2141,6 +2194,9 @@
       if (p.schedule !== 'custom' && !SCHEDULE_LABELS[p.schedule]) p.schedule = 'daily';
       p.repeatDays = p.schedule === 'custom' ? parseProgressDays(p.repeatDays).join(',') : '';
       if (typeof p.subject !== 'string') p.subject = '';
+      p.unit = p.type === '강의' ? '강' : (p.unit === '강' ? '강' : '쪽');
+      p.trashed = !!p.trashed;
+      if (typeof p.completedAt !== 'string') p.completedAt = '';
       p.updatedAt = getItemTs(p, 0);
       p.deleted = !!p.deleted;
       return p;
@@ -3021,8 +3077,9 @@
       todoList = todoList.map(t => {
         if (dateStr < getTodayStr() || !t.progressId || t.done || isDeletedItem(t)) return t;
         const pp = appState.progress.find(x => x.id === t.progressId);
-        if (!pp || isDeletedItem(pp) || !isProgressDay(pp, dateStr)) {
-          return { ...t, deleted: true, updatedAt: nowTs() };
+        const held = !!pp && !isDeletedItem(pp) && (pp.trashed || isProgressDone(pp));
+        if (!pp || isDeletedItem(pp) || held || !isProgressDay(pp, dateStr)) {
+          return { ...t, deleted: true, ...(held ? { progressHold: true } : {}), updatedAt: nowTs() };
         }
         return t;
       });
@@ -3063,8 +3120,8 @@
 
       // 활성화된 진도에 대해 해당 날짜 항목이 없으면 생성 (이미 삭제 마커가 찍힌 항목은 다시 살리지 않음)
       appState.progress.forEach((p, idx) => {
-        if (isDeletedItem(p) || !isProgressDay(p, dateStr)) return;
-        const unit = p.type === '강의' ? '강' : '쪽';
+        if (isDeletedItem(p) || p.trashed || isProgressDone(p) || !isProgressDay(p, dateStr)) return;
+        const unit = getProgressUnit(p);
         const daily = Math.max(1, p.dailyTarget || 1);
         const title = `${p.name} 진도 ${daily}${unit} 하기`;
         const deterministicId = `t_${dateStr}_p_${p.id}`;
@@ -3086,6 +3143,13 @@
           existing.subject = p.subject || (p.type === '강의' ? '강의' : '문제집');
           existing.title = title;
           existing.progressDelta = daily;
+        } else if (existing.progressHold) {
+          // 휴지통·완료 처리로 잠시 숨겼던 할 일을 복원
+          existing.deleted = false;
+          existing.progressHold = false;
+          existing.title = title;
+          existing.progressDelta = daily;
+          existing.updatedAt = nowTs();
         }
       });
 
@@ -3473,6 +3537,7 @@
         if (progress) {
           const delta = item.progressDelta || progress.dailyTarget || 1;
           progress.current = Math.max(0, Math.min(progress.total, progress.current + (item.done ? delta : -delta)));
+          syncProgressCompletion(progress);
           progress.updatedAt = nowTs();
           renderProgress();
         }
@@ -3569,10 +3634,10 @@
       bookWrap.innerHTML = '';
 
       appState.progress
-        .filter(p => !isDeletedItem(p))
+        .filter(p => !isDeletedItem(p) && !p.trashed && !isProgressDone(p))
         .forEach(p => {
           const pct = Math.min(100, Math.round((p.current / Math.max(1, p.total)) * 100));
-          const unit = p.type === '강의' ? '강' : '쪽';
+          const unit = getProgressUnit(p);
           const daily = Math.max(1, p.dailyTarget || 1);
           const card = document.createElement('div');
           card.className = 'progress-card' + (p.type === '강의' ? '' : ' progress-book');
@@ -3588,7 +3653,7 @@
                 <button class="mini-btn" onclick="updateProgress('${p.id}', -${daily})">-${daily}</button>
                 <button class="mini-btn" onclick="updateProgress('${p.id}', ${daily})">+${daily}</button>
                 <button class="mini-btn" onclick="openProgressModal('${p.type}', '${p.id}')">설정</button>
-                <button class="mini-btn" onclick="deleteProgress('${p.id}')">삭제</button>
+                <button class="mini-btn" onclick="trashProgress('${p.id}')">삭제</button>
               </div>
             </div>
           `;
@@ -3598,6 +3663,8 @@
 
       if (!lecWrap.children.length) lecWrap.innerHTML = '<div class="pg-empty">등록된 강의가 없어요.</div>';
       if (!bookWrap.children.length) bookWrap.innerHTML = '<div class="pg-empty">등록된 문제집이 없어요.</div>';
+      renderCompleted();
+      updateTrashBadges();
     }
 
     const PROGRESS_SUBJECT_PRESETS = ['국어', '영어', '수학', '과학', '사회', '역사', '독서'];
@@ -3674,8 +3741,28 @@
       }
     }
 
+    function getProgressUnit(p) {
+      if (!p) return '쪽';
+      if (p.type === '강의') return '강';
+      return p.unit === '강' ? '강' : '쪽';
+    }
+
+    function setProgressUnit(u) {
+      u = u === '강' ? '강' : '쪽';
+      document.getElementById('progressUnitInput').value = u;
+      document.querySelectorAll('#progressUnitGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.v === u));
+      const type = document.getElementById('progressTypeInput').value;
+      const unit = type === '강의' ? '강' : u;
+      const t = document.getElementById('progressTotalLabel');
+      const c = document.getElementById('progressCurrentLabel');
+      const d = document.getElementById('progressDailyLabel');
+      if (t) t.textContent = `전체 분량 (총 ${unit} 수)`;
+      if (c) c.textContent = `현재 완료한 분량 (${unit})`;
+      if (d) d.textContent = `할당량 (부여된 날마다 할 ${unit})`;
+    }
+
     function openProgressEditPicker(type) {
-      const list = appState.progress.filter(p => p.type === type && !isDeletedItem(p));
+      const list = appState.progress.filter(p => p.type === type && !isDeletedItem(p) && !p.trashed);
       if (list.length === 0) return alert(`수정할 ${type} 항목이 없어요. [+ 추가]로 먼저 등록해 주세요!`);
       openProgressModal(type, list[0].id);
     }
@@ -3696,6 +3783,8 @@
         renderProgressDayChips();
         setProgressSchedule(item && item.schedule ? item.schedule : 'daily');
         setProgressSubjectField(item ? item.subject : '');
+        document.getElementById('progressUnitRow').style.display = type === '문제집' ? 'block' : 'none';
+        setProgressUnit(item ? getProgressUnit(item) : '쪽');
       } else {
         document.getElementById('progressModalTitle').textContent = `➕ ${type} 진도 추가`;
         document.getElementById('progressNameInput').value = '';
@@ -3707,6 +3796,8 @@
         renderProgressDayChips();
         setProgressSchedule('daily');
         setProgressSubjectField('');
+        document.getElementById('progressUnitRow').style.display = type === '문제집' ? 'block' : 'none';
+        setProgressUnit(type === '강의' ? '강' : '쪽');
       }
       document.getElementById('progressModal').classList.add('show');
     }
@@ -3722,6 +3813,7 @@
       const repeatDays = schedule === 'custom' ? parseProgressDays(selectedProgressDays).join(',') : '';
       const subject = getProgressSubjectField();
       const startDate = document.getElementById('progressStartInput').value || '';
+      const unit = type === '강의' ? '강' : (document.getElementById('progressUnitInput').value === '강' ? '강' : '쪽');
       if (!name) return alert('제목을 입력해 주세요!');
       if (schedule === 'custom' && !repeatDays) return alert('할 일이 생길 요일을 선택해 주세요!');
 
@@ -3738,7 +3830,9 @@
           target.repeatDays = repeatDays;
           target.subject = subject;
           target.startDate = startDate;
+          target.unit = unit;
           target.deleted = false;
+          syncProgressCompletion(target);
           target.updatedAt = ts;
         }
       } else {
@@ -3753,6 +3847,9 @@
           repeatDays,
           subject,
           startDate,
+          unit,
+          trashed: false,
+          completedAt: current >= total ? getTodayStr() : '',
           deleted: false,
           updatedAt: ts
         });
@@ -3764,14 +3861,207 @@
       closeModal('progressModal');
     }
 
+    // ===== 학습 진도: 완료 현황 · 휴지통 =====
+    const ICON_TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
+    const ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+    const ICON_RESTORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/></svg>';
+    let completedExpanded = true;
+    let completedShowAll = false;
+    let progressTrashType = '강의';
+
+    function isProgressDone(p) {
+      return !!p && Number(p.total) > 0 && Number(p.current) >= Number(p.total);
+    }
+
+    function syncProgressCompletion(p) {
+      if (isProgressDone(p)) { if (!p.completedAt) p.completedAt = getTodayStr(); }
+      else p.completedAt = '';
+    }
+
+    function progressDoneDate(p) {
+      if (p.completedAt) return p.completedAt;
+      const ts = Number(getItemTs(p, 0));
+      if (!ts) return '';
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtMonthDay(str) {
+      const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(str || '');
+      return m ? `${+m[1]}.${+m[2]}` : '';
+    }
+
+    function progressDaysTaken(p) {
+      const end = progressDoneDate(p);
+      if (!p.startDate || !end) return 0;
+      const n = Math.round((new Date(end + 'T00:00:00') - new Date(p.startDate + 'T00:00:00')) / 86400000) + 1;
+      return n > 0 && n < 4000 ? n : 0;
+    }
+
+    function toggleCompletedBox() {
+      completedExpanded = !completedExpanded;
+      renderCompleted();
+    }
+
+    function toggleCompletedMore() {
+      completedShowAll = !completedShowAll;
+      renderCompleted();
+    }
+
+    function renderCompleted() {
+      const body = document.getElementById('completedBody');
+      if (!body) return;
+      const list = appState.progress
+        .filter(p => !isDeletedItem(p) && !p.trashed && isProgressDone(p))
+        .sort((a, b) => progressDoneDate(b).localeCompare(progressDoneDate(a)));
+      document.getElementById('doneCount').textContent = list.length;
+      const tg = document.getElementById('doneToggleBtn');
+      tg.classList.toggle('open', completedExpanded);
+      tg.setAttribute('aria-expanded', String(completedExpanded));
+      body.style.display = completedExpanded ? 'block' : 'none';
+      if (!list.length) {
+        body.innerHTML = '<div class="pg-empty">아직 완료한 진도가 없어요. 끝까지 해내면 여기에 트로피가 쌓여요!</div>';
+        return;
+      }
+      let pages = 0, lessons = 0;
+      list.forEach(p => { if (getProgressUnit(p) === '강') lessons += Number(p.total) || 0; else pages += Number(p.total) || 0; });
+      const shown = completedShowAll ? list : list.slice(0, 3);
+      const cards = shown.map(p => {
+        const unit = getProgressUnit(p);
+        const md = fmtMonthDay(progressDoneDate(p));
+        const days = progressDaysTaken(p);
+        const meta = `${escapeHtml(p.type)} · ${p.total}${unit}${md ? ' · ' + md + ' 완료' : ' · 완료'}${days ? ' · ' + days + '일 만에' : ''}`;
+        return `<div class="done-card${p.type === '강의' ? '' : ' book'}">
+          <div class="done-medal">${ICON_TROPHY}</div>
+          <div class="done-info">
+            <div class="done-name">${p.subject ? `<span class="todo-subject">${escapeHtml(p.subject)}</span>` : ''}${escapeHtml(p.name)}</div>
+            <div class="done-meta">${meta}</div>
+          </div>
+          <button class="icon-action" onclick="restoreCompleted('${p.id}')" aria-label="진행 중으로 되돌리기" title="진행 중으로 되돌리기">${ICON_RESTORE}</button>
+          <button class="icon-action danger" onclick="trashProgress('${p.id}')" aria-label="휴지통으로" title="휴지통으로">${ICON_TRASH}</button>
+        </div>`;
+      }).join('');
+      body.innerHTML = `<div class="done-stats">
+          <div class="done-stat"><b>${list.length}</b><span>완료한 진도</span></div>
+          <div class="done-stat"><b>${pages}</b><span>쪽 풀었어요</span></div>
+          <div class="done-stat"><b>${lessons}</b><span>강 들었어요</span></div>
+        </div>${cards}` + (list.length > 3
+          ? `<button class="done-more" onclick="toggleCompletedMore()">${completedShowAll ? '접기' : (list.length - 3) + '개 더 보기'}</button>` : '');
+    }
+
+    function restoreCompleted(id) {
+      const p = appState.progress.find(x => x.id === id && !isDeletedItem(x));
+      if (!p) return;
+      p.current = Math.max(0, Number(p.total) - Math.max(1, p.dailyTarget || 1));
+      p.completedAt = '';
+      p.updatedAt = nowTs();
+      saveState();
+      renderProgress();
+      onDateChange();
+      showToast('진행 중으로 되돌렸어요.');
+    }
+
+    function trashProgress(id) {
+      const p = appState.progress.find(x => x.id === id && !isDeletedItem(x));
+      if (!p) return;
+      const ts = nowTs();
+      p.trashed = true;
+      p.updatedAt = ts;
+      // 아직 완료하지 않은 연결 할 일은 잠시 숨김 (복원하면 되돌아옴)
+      Object.keys(appState.todosByDate || {}).forEach(dateKey => {
+        const list = appState.todosByDate[dateKey];
+        if (!Array.isArray(list)) return;
+        appState.todosByDate[dateKey] = list.map(t =>
+          t.progressId === id && !t.done && !isDeletedItem(t) ? { ...t, deleted: true, progressHold: true, updatedAt: ts } : t
+        );
+      });
+      saveState();
+      renderProgress();
+      onDateChange();
+      showToast('휴지통으로 옮겼어요. 휴지통 아이콘에서 복원할 수 있어요.');
+    }
+
+    function updateTrashBadges() {
+      [['강의', 'Lec'], ['문제집', 'Book']].forEach(([type, key]) => {
+        const el = document.getElementById('trashBadge' + key);
+        if (!el) return;
+        const n = appState.progress.filter(p => p.type === type && p.trashed && !isDeletedItem(p)).length;
+        el.textContent = n;
+        el.style.display = n ? 'block' : 'none';
+      });
+    }
+
+    function openProgressTrash(type) {
+      progressTrashType = type;
+      renderProgressTrash();
+      document.getElementById('progressTrashModal').classList.add('show');
+    }
+
+    function renderProgressTrash() {
+      const type = progressTrashType;
+      document.getElementById('progressTrashTitle').textContent = `🗑️ ${type === '강의' ? '강의 학습 진도' : '문제집 진도'} 휴지통`;
+      const list = appState.progress.filter(p => p.type === type && p.trashed && !isDeletedItem(p));
+      const box = document.getElementById('progressTrashList');
+      document.getElementById('progressTrashEmptyBtn').style.display = list.length ? 'flex' : 'none';
+      if (!list.length) { box.innerHTML = '<div class="pg-empty">휴지통이 비어 있어요.</div>'; return; }
+      box.innerHTML = list.map(p => {
+        const unit = getProgressUnit(p);
+        const state = isProgressDone(p) ? '완료' : `${p.current} / ${p.total}${unit}`;
+        return `<div class="trash-row">
+          <div class="done-info">
+            <div class="done-name">${p.subject ? `<span class="todo-subject">${escapeHtml(p.subject)}</span>` : ''}${escapeHtml(p.name)}</div>
+            <div class="done-meta">${state}</div>
+          </div>
+          <button class="icon-action" onclick="restoreFromProgressTrash('${p.id}')" aria-label="복원" title="복원">${ICON_RESTORE}</button>
+          <button class="icon-action danger" onclick="deleteProgressForever('${p.id}')" aria-label="완전히 삭제" title="완전히 삭제">${ICON_TRASH}</button>
+        </div>`;
+      }).join('');
+    }
+
+    function restoreFromProgressTrash(id) {
+      const p = appState.progress.find(x => x.id === id && !isDeletedItem(x));
+      if (!p) return;
+      p.trashed = false;
+      p.updatedAt = nowTs();
+      saveState();
+      renderProgress();
+      onDateChange();
+      renderProgressTrash();
+      showToast('복원했어요.');
+    }
+
+    function deleteProgressForever(id) {
+      const p = appState.progress.find(x => x.id === id && !isDeletedItem(x));
+      if (!p) return;
+      if (!confirm(`'${p.name}' 진도를 완전히 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+      deleteProgress(id);
+      renderProgressTrash();
+      showToast('완전히 삭제했어요.');
+    }
+
+    function emptyProgressTrash() {
+      const list = appState.progress.filter(p => p.type === progressTrashType && p.trashed && !isDeletedItem(p));
+      if (!list.length) return;
+      if (!confirm(`휴지통의 ${list.length}개 항목을 모두 완전히 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+      list.forEach(p => deleteProgress(p.id));
+      renderProgressTrash();
+      showToast('휴지통을 비웠어요.');
+    }
+
     function updateProgress(id, delta) {
       const item = appState.progress.find(p => p.id === id && !isDeletedItem(p));
       if (!item) return;
+      const wasDone = isProgressDone(item);
       item.current = Math.max(0, Math.min(item.total, item.current + delta));
+      syncProgressCompletion(item);
       item.updatedAt = nowTs();
       saveState();
       renderProgress();
-      if (delta > 0) showPraisePopup();
+      if (delta > 0) {
+        if (!wasDone && isProgressDone(item)) { showPraisePopup(`'${item.name}' 완료! 완료 현황에 트로피가 쌓였어요`); onDateChange(); }
+        else showPraisePopup();
+      }
     }
 
     function deleteProgress(id) {
@@ -5070,7 +5360,7 @@ function openRepeatManagerModal() {
 }
 
 function getActiveProgressItems() {
-  return (appState.progress || []).filter(p => !isDeletedItem(p));
+  return (appState.progress || []).filter(p => !isDeletedItem(p) && !p.trashed && !isProgressDone(p));
 }
 
 function renderRepeatManager() {
@@ -5129,7 +5419,7 @@ function repeatItemHtml(item, badge) {
 
 // 강의/문제집 진도 할 일 항목
 function progressRepeatItemHtml(p) {
-  const unit = p.type === '강의' ? '강' : '쪽';
+  const unit = getProgressUnit(p);
   const daily = Math.max(1, p.dailyTarget || 1);
   return `
     <li class="todo-item">
@@ -5198,10 +5488,9 @@ function editProgressFromRepeat(id) {
 function deleteProgressFromRepeat(id) {
   const p = (appState.progress || []).find(x => x.id === id && !isDeletedItem(x));
   if (!p) return;
-  if (!confirm(`'${p.name}' 진도를 삭제할까요?\n학습 진도 탭의 항목과 아직 완료하지 않은 연결 할 일이 함께 삭제돼요.`)) return;
-  deleteProgress(id);
+  if (!confirm(`'${p.name}' 진도를 휴지통으로 옮길까요?\n아직 완료하지 않은 연결 할 일도 함께 숨겨지고, 휴지통에서 복원할 수 있어요.`)) return;
+  trashProgress(id);
   renderRepeatManager();
-  showToast('진도를 삭제했어요.');
 }
 
 const __originalCloseModal = window.closeModal;
@@ -5311,12 +5600,21 @@ window.saveTodoItem = function() {
   const cache = new Map();
   let fs, db, ready = false, started = false;
 
-  const sheetPush = window.pushStateToGoogleSheet;
   window.pushStateToGoogleSheet = async () => { pushDiff(); };
   window.pullFromGoogleSheet = async () => { await fetchSheetWords(wordPool.length === 0); };
   window.pushAllToGoogleSheet = async () => {
-    await sheetPush(true);
-    alert('구글시트 백업을 실행했어요. 동기화 표시가 회색이면 다시 시도해 주세요.');
+    try {
+      const res = await fetch(appState.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'forceOverwrite', payload: { updatedAt: nowTs(), state: { ...appState, words: [] } } })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '저장 실패');
+      alert('백업 성공\n저장 번호: ' + data.updatedAt + '\n저장 시각: ' + new Date(data.updatedAt).toLocaleString('ko-KR'));
+    } catch (e) {
+      alert('백업 실패: ' + e.message);
+    }
   };
 
   const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
