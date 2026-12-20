@@ -715,6 +715,13 @@
       font-size: 21px;
       color: #e8590c;
     }
+    .cal-month-title {
+      text-align: center;
+      font-family: 'Jua', sans-serif;
+      font-size: 20px;
+      color: #333333;
+      margin: 0 0 8px;
+    }
     .reward-month-label {
       font-family: 'Jua', sans-serif;
       font-size: 15px;
@@ -1561,16 +1568,12 @@
 
       <!-- 2. 학습 진도 탭 -->
       <section id="tab-progress" class="tab-page">
-        <div class="stitch-box stitch-blue">
+        <div class="stitch-box stitch-yellow" id="completedBox">
           <div class="section-header">
-            <h2 class="section-title progress-expand-title" role="button" tabindex="0" onclick="openProgressOverviewModal('강의')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProgressOverviewModal('강의')}"> 🎬 강의 학습 진도 <span class="expand-hint" aria-label="확대 보기" title="확대 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span></h2>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-cute btn-blue" onclick="openProgressModal('강의')">+ 추가</button>
-              <button class="btn-cute btn-outline" onclick="openProgressEditPicker('강의')">✏️ 수정</button>
-              <button class="icon-action prog-trash-btn" onclick="openProgressTrash('강의')" aria-label="강의 휴지통" title="휴지통"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="trash-badge" id="trashBadgeLec" style="display:none">0</span></button>
-            </div>
+            <h2 class="section-title done-title" role="button" tabindex="0" onclick="toggleCompletedBox()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCompletedBox()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg> 완료 현황 <span class="done-count" id="doneCount">0</span></h2>
+            <button class="icon-action" id="doneToggleBtn" onclick="toggleCompletedBox()" aria-label="완료 현황 접기/펴기" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           </div>
-          <div id="lectureProgressList"></div>
+          <div id="completedBody"></div>
         </div>
 
         <div class="stitch-box stitch-orange">
@@ -1585,12 +1588,16 @@
           <div id="bookProgressList"></div>
         </div>
 
-        <div class="stitch-box stitch-yellow" id="completedBox">
+        <div class="stitch-box stitch-blue">
           <div class="section-header">
-            <h2 class="section-title done-title" role="button" tabindex="0" onclick="toggleCompletedBox()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCompletedBox()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg> 완료 현황 <span class="done-count" id="doneCount">0</span></h2>
-            <button class="icon-action" id="doneToggleBtn" onclick="toggleCompletedBox()" aria-label="완료 현황 접기/펴기" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <h2 class="section-title progress-expand-title" role="button" tabindex="0" onclick="openProgressOverviewModal('강의')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProgressOverviewModal('강의')}"> 🎬 강의 진도 <span class="expand-hint" aria-label="확대 보기" title="확대 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span></h2>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-cute btn-blue" onclick="openProgressModal('강의')">+ 추가</button>
+              <button class="btn-cute btn-outline" onclick="openProgressEditPicker('강의')">✏️ 수정</button>
+              <button class="icon-action prog-trash-btn" onclick="openProgressTrash('강의')" aria-label="강의 휴지통" title="휴지통"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="trash-badge" id="trashBadgeLec" style="display:none">0</span></button>
+            </div>
           </div>
-          <div id="completedBody"></div>
+          <div id="lectureProgressList"></div>
         </div>
       </section>
 
@@ -3619,7 +3626,7 @@
       const source = document.getElementById(sourceId);
       const content = document.getElementById('progressOverviewContent');
       const title = document.getElementById('progressOverviewTitle');
-      title.textContent = type === '강의' ? '🎬 강의 학습 진도' : '📘 문제집 진도';
+      title.textContent = type === '강의' ? '🎬 강의 진도' : '📘 문제집 진도';
       content.innerHTML = source && source.children.length
         ? source.innerHTML
         : '<div class="exam-empty">아직 등록된 진도가 없어요.</div>';
@@ -4000,7 +4007,7 @@
 
     function renderProgressTrash() {
       const type = progressTrashType;
-      document.getElementById('progressTrashTitle').textContent = `🗑️ ${type === '강의' ? '강의 학습 진도' : '문제집 진도'} 휴지통`;
+      document.getElementById('progressTrashTitle').textContent = `🗑️ ${type === '강의' ? '강의 진도' : '문제집 진도'} 휴지통`;
       const list = appState.progress.filter(p => p.type === type && p.trashed && !isDeletedItem(p));
       const box = document.getElementById('progressTrashList');
       document.getElementById('progressTrashEmptyBtn').style.display = list.length ? 'flex' : 'none';
@@ -5047,6 +5054,7 @@
         cells += `<div class="cal-cell"><button type="button" class="${cls}" onclick="jumpToDate('${n.ds}')" title="${n.ds}의 할 일 기록 보기" aria-label="${n.day}일">${n.day}</button></div>`;
       });
       mapEl.innerHTML = `
+        <div class="cal-month-title">${monthInfo.year}년 ${monthInfo.month}월</div>
         <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="cal-grid">${cells}</div>
         <div class="cal-legend"><span><i style="background:#ffb36b"></i>모두 완료</span><span><i style="background:#ffffff;box-shadow:0 0 0 1px #b5d2ea"></i>미완료</span><span><i style="background:#ffffff;box-shadow:0 0 0 1.5px #ee8a2e"></i>오늘</span></div>
