@@ -536,7 +536,7 @@
       background-color: var(--t-main, var(--stitch-mint));
     }
     .todo-item.todo-lecture { --t-bg: #f1f8ff; --t-main: #72c3f9; --t-text: #1d70b8; --t-tag: #d3ebfd; }
-    .todo-item.todo-book { --t-bg: #fff6ea; --t-main: #ffa94d; --t-text: #c2680a; --t-tag: #ffe3c2; }
+    .todo-item.todo-book { --t-bg: #f0faf1; --t-main: #6bcb77; --t-text: #2e7d3e; --t-tag: #d3f0d8; }
     .todo-text-wrap {
       display: flex;
       flex-direction: column;
@@ -633,7 +633,7 @@
       border: none;
       background: var(--p-bg);
     }
-    .progress-card.progress-book { --p-bg: #fff6ea; --p-a: #ffc078; --p-b: #ffa94d; --p-text: #c2680a; }
+    .progress-card.progress-book { --p-bg: #f0faf1; --p-a: #9adfa3; --p-b: #6bcb77; --p-text: #2e7d3e; }
     .progress-top {
       display: flex;
       justify-content: space-between;
@@ -675,6 +675,9 @@
     }
 
     /* 학습 진도 휴지통 아이콘 · 완료 현황 */
+    #tab-progress .stitch-orange { border-color: #6bcb77; }
+    #tab-progress .stitch-orange .btn-orange { background-color: #2f8a40; color: #fff; }
+    #tab-progress .stitch-blue .btn-blue { background-color: #2b7bc4; color: #fff; }
     .prog-trash-btn { position: relative; width: 32px; height: 32px; border-radius: 12px; flex-shrink: 0; align-self: center; }
     .prog-trash-btn svg { width: 17px; height: 17px; }
     .trash-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #e5484d; color: #fff; font-family: 'Jua', sans-serif; font-size: 11px; line-height: 16px; text-align: center; }
@@ -695,6 +698,8 @@
     .done-name { font-family: 'Jua', sans-serif; font-size: 15px; color: #333; line-height: 1.3; word-break: keep-all; }
     .done-meta { font-size: 12px; color: #666; margin-top: 1px; }
     .done-more { display: block; width: 100%; border: none; background: transparent; font-family: 'Jua', sans-serif; font-size: 14px; color: #b36b00; padding: 6px 0 2px; cursor: pointer; }
+    .todo-trash-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    .todo-trash-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .trash-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #f6f7f9; }
 
     /* 월간 기록 & 누적 학습 보상 */
@@ -1556,6 +1561,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:14px; color:#666; gap:6px;">
             <span id="checklistSummary" class="checklist-summary"><b>0<i>/0</i></b><span class="sum-text">완료</span><span class="sum-bar"><span style="width:0%"></span></span></span>
             <span style="display:flex; gap:5px; flex-shrink:0;">
+              <button class="mini-btn todo-trash-btn" onclick="openTodoTrash()" aria-label="할 일 휴지통" title="휴지통"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="trash-badge" id="todoTrashBadge" style="display:none">0</span></button>
               <button class="mini-btn" onclick="openRepeatManagerModal()" title="반복 일정 관리">🔁 반복일정</button>
               <button class="mini-btn" id="todoSortBtn" onclick="toggleTodoSort()" title="정렬 방식 바꾸기">🔤 과목순</button>
             </span>
@@ -1898,6 +1904,18 @@
         <input type="number" id="progressDailyInput" class="form-control" value="1" min="1" />
       </div>
       <button class="btn-cute btn-blue" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveProgressItem()">저장하기</button>
+    </div>
+  </div>
+
+  <!-- 할 일 휴지통 모달 -->
+  <div id="todoTrashModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'todoTrashModal')">
+    <div class="modal-box">
+      <h3 class="modal-title">
+        <span>🗑️ 할 일 휴지통</span>
+        <button class="mini-btn" onclick="closeModal('todoTrashModal')">닫기</button>
+      </h3>
+      <div id="todoTrashList"></div>
+      <button class="btn-cute btn-outline" id="todoTrashEmptyBtn" style="width:100%; justify-content:center; margin-top:10px;" onclick="emptyTodoTrash()">휴지통 비우기</button>
     </div>
   </div>
 
@@ -3294,6 +3312,7 @@
     }
 
     function renderTodoList() {
+      updateTodoTrashBadge();
       const dateStr = document.getElementById('selectedDate').value;
       const rawList = appState.todosByDate[dateStr] || [];
       const list = sortTodosForDisplay(rawList.filter(t => !isDeletedItem(t)))
@@ -3585,12 +3604,97 @@
         if (t.id !== id) return t;
         const skipped = !t.done && isPlannedTodo(t, dateStr);
         return skipped
-          ? { ...t, deleted: true, skipped: true, updatedAt: ts }
-          : { ...t, deleted: true, updatedAt: ts };
+          ? { ...t, deleted: true, skipped: true, inTrash: true, updatedAt: ts }
+          : { ...t, deleted: true, inTrash: true, updatedAt: ts };
       });
       saveState();
       renderTodoList();
       renderRewardAndStreak(true);
+      showToast('휴지통으로 옮겼어요. 휴지통 아이콘에서 복원할 수 있어요.');
+    }
+
+    // ===== 할 일 휴지통 =====
+    function getTrashedTodos() {
+      const out = [];
+      Object.keys(appState.todosByDate || {}).forEach(dk => {
+        const l = appState.todosByDate[dk];
+        if (!Array.isArray(l)) return;
+        l.forEach(t => { if (t && isDeletedItem(t) && t.inTrash) out.push({ dk, t }); });
+      });
+      out.sort((a, b) => b.dk.localeCompare(a.dk) || Number(b.t.updatedAt || 0) - Number(a.t.updatedAt || 0));
+      return out;
+    }
+
+    function updateTodoTrashBadge() {
+      const el = document.getElementById('todoTrashBadge');
+      if (!el) return;
+      const n = getTrashedTodos().length;
+      el.textContent = n;
+      el.style.display = n ? 'block' : 'none';
+    }
+
+    function openTodoTrash() {
+      renderTodoTrash();
+      document.getElementById('todoTrashModal').classList.add('show');
+    }
+
+    function renderTodoTrash() {
+      const list = getTrashedTodos().slice(0, 100);
+      const box = document.getElementById('todoTrashList');
+      document.getElementById('todoTrashEmptyBtn').style.display = list.length ? 'flex' : 'none';
+      if (!list.length) { box.innerHTML = '<div class="pg-empty">휴지통이 비어 있어요.</div>'; return; }
+      box.innerHTML = list.map(({ dk, t }) => {
+        const [, mm, dd] = dk.split('-').map(Number);
+        return `<div class="trash-row">
+          <div class="done-info">
+            <div class="done-name">${t.subject ? `<span class="todo-subject">${escapeHtml(t.subject)}</span>` : ''}${escapeHtml(t.title || '')}</div>
+            <div class="done-meta">${mm}.${dd}(${getDayKorean(dk)}) 할 일${t.done ? ' · 완료' : ''}</div>
+          </div>
+          <button class="icon-action" onclick="restoreTodoFromTrash('${dk}', '${t.id}')" aria-label="복원" title="복원"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3 6.2M4 19v-5h5"/></svg></button>
+          <button class="icon-action danger" onclick="purgeTodoFromTrash('${dk}', '${t.id}')" aria-label="완전히 삭제" title="완전히 삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </div>`;
+      }).join('');
+    }
+
+    function restoreTodoFromTrash(dk, id) {
+      const l = appState.todosByDate[dk];
+      if (!Array.isArray(l)) return;
+      const ts = nowTs();
+      appState.todosByDate[dk] = l.map(t => t.id === id
+        ? { ...t, deleted: false, skipped: false, inTrash: false, updatedAt: Math.max(ts, Number(t.updatedAt || 0) + 1) }
+        : t);
+      saveState();
+      renderTodoList();
+      renderRewardAndStreak(true);
+      renderTodoTrash();
+      showToast('복원했어요.');
+    }
+
+    function purgeTodoFromTrash(dk, id) {
+      if (!confirm('휴지통에서 완전히 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
+      const l = appState.todosByDate[dk];
+      if (!Array.isArray(l)) return;
+      const ts = nowTs();
+      appState.todosByDate[dk] = l.map(t => t.id === id ? { ...t, inTrash: false, updatedAt: ts } : t);
+      saveState();
+      renderTodoList();
+      renderTodoTrash();
+    }
+
+    function emptyTodoTrash() {
+      const items = getTrashedTodos();
+      if (!items.length) return;
+      if (!confirm(`휴지통의 ${items.length}개 항목을 모두 완전히 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+      const ts = nowTs();
+      Object.keys(appState.todosByDate || {}).forEach(dk => {
+        const l = appState.todosByDate[dk];
+        if (!Array.isArray(l)) return;
+        appState.todosByDate[dk] = l.map(t => (t && isDeletedItem(t) && t.inTrash) ? { ...t, inTrash: false, updatedAt: ts } : t);
+      });
+      saveState();
+      renderTodoList();
+      renderTodoTrash();
+      showToast('휴지통을 비웠어요.');
     }
 
     function openNaverDict() {
