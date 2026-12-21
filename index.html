@@ -536,6 +536,7 @@
       background-color: var(--t-main, var(--stitch-mint));
     }
     .todo-item.todo-lecture { --t-bg: #f1f8ff; --t-main: #72c3f9; --t-text: #1d70b8; --t-tag: #d3ebfd; }
+    .todo-item.todo-manual { --t-bg: #fff8e1; --t-main: #f2b632; --t-text: #8a5a00; --t-tag: #ffe9a8; }
     .todo-item.todo-book { --t-bg: #f0faf1; --t-main: #6bcb77; --t-text: #2e7d3e; --t-tag: #d3f0d8; }
     .todo-text-wrap {
       display: flex;
@@ -3263,7 +3264,7 @@
     function getTodoTypeClass(item) {
       const p = item.progressId ? appState.progress.find(x => x.id === item.progressId) : null;
       const type = p ? p.type : (item.subject === '강의' || item.subject === '문제집' ? item.subject : '');
-      return type === '강의' ? ' todo-lecture' : type === '문제집' ? ' todo-book' : '';
+      return type === '강의' ? ' todo-lecture' : type === '문제집' ? ' todo-book' : ' todo-manual';
     }
 
     // 정렬: 'subject'(과목순, 기본) / 'added'(등록순)
