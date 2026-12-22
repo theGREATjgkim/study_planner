@@ -1312,7 +1312,7 @@
       width: 100%;
       max-width: 400px;
       border-radius: 24px;
-      border: 3px dashed var(--stitch-purple);
+      border: none;
       padding: 20px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.16);
       animation: popIn 0.2s ease;
@@ -1323,6 +1323,10 @@
       from { transform: scale(0.9); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
+    .modal-actions { position: sticky; top: -20px; z-index: 2; display: flex; gap: 8px; background: #fff; padding: 8px 0; margin: -8px 0 8px; }
+    .modal-actions .btn-cute { flex: 1; justify-content: center; }
+    .modal-actions .btn-cute:first-child { flex: 2; }
+    .modal-backdrop, .modal-box { overscroll-behavior: contain; }
     .modal-title {
       font-family: 'Jua', sans-serif;
       font-size: 21px;
@@ -1698,12 +1702,15 @@
   </div>
 
   <!-- 설정 팝업 모달 -->
-  <div id="settingsPopupModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'settingsPopupModal')">
+  <div id="settingsPopupModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 class="modal-title">
         <span>⚙️ 앱 설정</span>
-        <button class="mini-btn" onclick="closeModal('settingsPopupModal')">닫기</button>
       </h3>
+      <div class="modal-actions">
+        <button type="button" class="btn-cute btn-purple" onclick="saveSettingsFromPopup()">저장 후 닫기</button>
+        <button type="button" class="btn-cute btn-outline" onclick="cancelInput('settingsPopupModal')">취소</button>
+      </div>
 
       <div class="form-group">
         <label>앱 상단 제목</label>
@@ -1752,18 +1759,19 @@
         <button class="btn-cute btn-blue" style="justify-content:center; margin-top:4px;" onclick="saveCalendarIdFromPopup()">캘린더 ID 저장</button>
         <div style="font-size:12px; color:#888; line-height:1.4;">시험·과제 탭에 새 일정을 등록하면 연결된 Apps Script를 통해 이 구글 캘린더에 자동 추가돼요.</div>
       </div>
-
-      <button class="btn-cute btn-purple" style="width:100%; justify-content:center; margin-top:10px;" onclick="saveSettingsFromPopup()">설정 저장하고 닫기</button>
     </div>
   </div>
 
   <!-- 할 일 추가/수정 모달 -->
-  <div id="todoModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'todoModal')">
+  <div id="todoModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 class="modal-title">
         <span id="todoModalTitle">✏️ 할일 추가</span>
-        <button class="mini-btn" onclick="closeModal('todoModal')">닫기</button>
       </h3>
+      <div class="modal-actions">
+        <button type="button" class="btn-cute btn-pink" onclick="saveTodoItem()">저장 후 닫기</button>
+        <button type="button" class="btn-cute btn-outline" onclick="cancelInput('todoModal')">취소</button>
+      </div>
       <input type="hidden" id="editTodoId" />
       <input type="hidden" id="todoRepeatInput" value="none" />
       <input type="hidden" id="todoRepeatDaysInput" value="" />
@@ -1802,23 +1810,24 @@
         <span style="font-family:'Jua',sans-serif; font-size:15px;">매주 이 요일의 기본 계획에도 저장</span>
         <input type="checkbox" id="todoSaveRoutineCheck" style="width:20px; height:20px; accent-color:#ff8fa3;" />
       </div>
-      <button class="btn-cute btn-pink" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveTodoItem()">저장하기</button>
     </div>
   </div>
 
   <!-- 보상 수정 모달 -->
-  <div id="milestoneModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'milestoneModal')">
+  <div id="milestoneModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 class="modal-title">
         <span id="milestoneModalTitle">🎁 누적 학습 보상 설정</span>
-        <button class="mini-btn" onclick="closeModal('milestoneModal')">닫기</button>
       </h3>
+      <div class="modal-actions">
+        <button type="button" class="btn-cute btn-pink" onclick="saveMilestoneReward()">저장 후 닫기</button>
+        <button type="button" class="btn-cute btn-outline" onclick="cancelInput('milestoneModal')">취소</button>
+      </div>
       <input type="hidden" id="editMilestoneDays" />
       <div class="form-group">
         <label>달성 시 받을 선물 / 보상</label>
         <input type="text" id="milestoneRewardInput" class="form-control" placeholder="예: 맛있는 외식, 원하는 책 1권 선물" />
       </div>
-      <button class="btn-cute btn-pink" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveMilestoneReward()">저장하기</button>
     </div>
   </div>
 
@@ -1834,12 +1843,15 @@
   </div>
 
   <!-- 진도 추가/수정 모달 -->
-  <div id="progressModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'progressModal')">
+  <div id="progressModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 class="modal-title">
         <span id="progressModalTitle">📈 진도 추가</span>
-        <button class="mini-btn" onclick="closeModal('progressModal')">닫기</button>
       </h3>
+      <div class="modal-actions">
+        <button type="button" class="btn-cute btn-blue" onclick="saveProgressItem()">저장 후 닫기</button>
+        <button type="button" class="btn-cute btn-outline" onclick="cancelInput('progressModal')">취소</button>
+      </div>
       <input type="hidden" id="editProgressId" />
       <input type="hidden" id="progressTypeInput" />
       <input type="hidden" id="progressScheduleInput" value="daily" />
@@ -1904,7 +1916,6 @@
         <label id="progressDailyLabel">할당량 (부여된 날마다 할 강 또는 쪽)</label>
         <input type="number" id="progressDailyInput" class="form-control" value="1" min="1" />
       </div>
-      <button class="btn-cute btn-blue" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveProgressItem()">저장하기</button>
     </div>
   </div>
 
@@ -1933,12 +1944,15 @@
   </div>
 
   <!-- 시험·과제 일정 추가/수정 모달 -->
-  <div id="examTaskModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'examTaskModal')">
+  <div id="examTaskModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 class="modal-title">
         <span id="examTaskModalTitle">일정 추가</span>
-        <button class="mini-btn" onclick="closeModal('examTaskModal')">닫기</button>
       </h3>
+      <div class="modal-actions">
+        <button type="button" class="btn-cute btn-pink" onclick="saveExamTask()">저장 후 닫기</button>
+        <button type="button" class="btn-cute btn-outline" onclick="cancelInput('examTaskModal')">취소</button>
+      </div>
       <input type="hidden" id="editExamTaskId" />
       <div class="form-group">
         <label>종류</label>
@@ -1968,17 +1982,19 @@
           <option value="예정">예정</option><option value="준비 중">준비 중</option><option value="완료">완료</option>
         </select>
       </div>
-      <button class="btn-cute btn-pink" style="width:100%; justify-content:center; margin-top:12px;" onclick="saveExamTask()">저장</button>
     </div>
   </div>
 
   <!-- 디데이 설정 모달 -->
-  <div id="ddayModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'ddayModal')">
+  <div id="ddayModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 class="modal-title">
         <span>📅 디데이 설정</span>
-        <button class="mini-btn" onclick="closeModal('ddayModal')">닫기</button>
       </h3>
+      <div class="modal-actions">
+        <button type="button" class="btn-cute btn-pink" onclick="saveDdayAndClose()">저장 후 닫기</button>
+        <button type="button" class="btn-cute btn-outline" onclick="cancelInput('ddayModal')">취소</button>
+      </div>
       <div class="form-group">
         <label>디데이 이름</label>
         <input type="text" id="ddayTitleInput" class="form-control" style="width:100%;" placeholder="예) 기말고사" maxlength="30" />
@@ -1994,7 +2010,7 @@
   </div>
 
   <!-- 시험·과제 완료: 목표 달성도 선택 모달 -->
-  <div id="examCompleteModal" class="modal-backdrop" onclick="closeModalOnBg(event, 'examCompleteModal')">
+  <div id="examCompleteModal" class="modal-backdrop">
     <div class="modal-box" style="text-align:center; padding:20px 16px 16px;">
       <div id="examCompleteName" style="font-size:13px; color:#888; margin-bottom:4px; overflow-wrap:anywhere;"></div>
       <h3 style="font-family:'Jua',sans-serif; font-size:19px; color:#444; margin:0 0 14px;">결과는 만족스러운가요?</h3>
@@ -2674,6 +2690,7 @@
     function deleteDday(id) {
       const item = appState.ddays.find(x => x.id === id);
       if (!item) return;
+      if (!confirm('이 디데이를 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
       item.deleted = true;
       item.updatedAt = nowTs();
       saveState();
@@ -3599,6 +3616,9 @@
           renderRewardAndStreak(true);
           return;
         }
+        if (!confirm('오늘 날짜의 할 일만 삭제할까요?\n[취소]를 누르면 아무것도 삭제하지 않아요.')) return;
+      } else if (!confirm('이 할 일을 휴지통으로 보낼까요?\n(휴지통에서 다시 살릴 수 있어요)')) {
+        return;
       }
 
       appState.todosByDate[dateStr] = list.map(t => {
@@ -3914,6 +3934,31 @@
       document.getElementById('progressModal').classList.add('show');
     }
 
+    // 과거 시작일을 고르면 시작일부터 오늘까지 빠진 진도 할 일을 채운다. (이미 있거나 삭제한 항목은 그대로 둠)
+    function backfillProgressTodos(p) {
+      if (!p || !p.startDate || p.trashed || isProgressDone(p)) return;
+      const today = getTodayStr();
+      const d = new Date(p.startDate + 'T00:00:00');
+      const unit = getProgressUnit(p);
+      const daily = Math.max(1, p.dailyTarget || 1);
+      for (let n = 0; n < 366; n++, d.setDate(d.getDate() + 1)) {
+        const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (dateStr > today) break;
+        if (!isProgressDay(p, dateStr)) continue;
+        const list = ensureDayList(dateStr);
+        const id = `t_${dateStr}_p_${p.id}`;
+        if (list.some(t => t.id === id || t.progressId === p.id)) continue;
+        list.push({
+          id,
+          subject: p.subject || (p.type === '강의' ? '강의' : '문제집'),
+          title: `${p.name} 진도 ${daily}${unit} 하기`,
+          done: false, doneUpdatedAt: 0, deleted: false,
+          progressId: p.id, progressDelta: daily,
+          updatedAt: nowTs()
+        });
+      }
+    }
+
     function saveProgressItem() {
       const type = document.getElementById('progressTypeInput').value;
       const editId = document.getElementById('editProgressId').value;
@@ -3930,8 +3975,10 @@
       if (schedule === 'custom' && !repeatDays) return alert('할 일이 생길 요일을 선택해 주세요!');
 
       const ts = nowTs();
+      let saved = null;
       if (editId) {
         const target = appState.progress.find(p => p.id === editId);
+        saved = target;
         if (target) {
           target.type = type;
           target.name = name;
@@ -3965,8 +4012,10 @@
           deleted: false,
           updatedAt: ts
         });
+        saved = appState.progress[appState.progress.length - 1];
       }
 
+      backfillProgressTodos(saved);
       saveState();
       renderProgress();
       onDateChange();
@@ -4074,9 +4123,10 @@
       showToast('진행 중으로 되돌렸어요.');
     }
 
-    function trashProgress(id) {
+    function trashProgress(id, confirmed) {
       const p = appState.progress.find(x => x.id === id && !isDeletedItem(x));
       if (!p) return;
+      if (!confirmed && !confirm(`'${p.name}' 진도를 휴지통으로 보낼까요?\n(휴지통에서 다시 살릴 수 있어요)`)) return;
       const ts = nowTs();
       p.trashed = true;
       p.updatedAt = ts;
@@ -4236,6 +4286,7 @@
     }
 
     function deleteAdminRoutine(day, id) {
+      if (!confirm('이 루틴을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
       const ts = nowTs();
       appState.routines[day] = (appState.routines[day] || []).map(r =>
         r.id === id ? { ...r, deleted: true, updatedAt: ts } : r
@@ -5602,7 +5653,7 @@ function deleteProgressFromRepeat(id) {
   const p = (appState.progress || []).find(x => x.id === id && !isDeletedItem(x));
   if (!p) return;
   if (!confirm(`'${p.name}' 진도를 휴지통으로 옮길까요?\n아직 완료하지 않은 연결 할 일도 함께 숨겨지고, 휴지통에서 복원할 수 있어요.`)) return;
-  trashProgress(id);
+  trashProgress(id, true);
   renderRepeatManager();
 }
 
@@ -5645,6 +5696,7 @@ function editRecurringTodo(id) {
 function deleteRecurringTodo(id) {
   const item = (appState.recurringTodos || []).find(x => x.id === id);
   if (!item) return;
+  if (!confirm('이 반복 일정을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
   item.deleted = true;
   item.updatedAt = nowTs();
   saveState();
@@ -5879,5 +5931,47 @@ window.saveTodoItem = function() {
 })();
 </script>
 
+<script>
+// 입력 모달 보호: 저장 후 닫기 / 취소를 누를 때만 닫힘
+function cancelInput(id) {
+  closeModal(id);
+  if (id === 'todoModal') {
+    const back = __repeatManagerReturn;
+    __repeatManagerEditId = '';
+    __repeatManagerReturn = false;
+    if (back) openRepeatManagerModal();
+  }
+}
+function saveDdayAndClose() {
+  const title = document.getElementById('ddayTitleInput').value.trim();
+  const date = document.getElementById('ddayDateInput').value;
+  if (title || date) {
+    addDday();
+    if (!date) return;
+  }
+  closeModal('ddayModal');
+}
+(function () {
+  const ids = ['settingsPopupModal', 'todoModal', 'milestoneModal', 'progressModal', 'examTaskModal', 'ddayModal'];
+  const modals = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const isOpen = () => modals.some(m => m.classList.contains('show'));
+  const guard = () => { if (!(history.state && history.state.inputGuard)) history.pushState({ inputGuard: true }, ''); };
+
+  // 뒤로가기(버튼·밀기)로 화면을 벗어나지 않게
+  const observer = new MutationObserver(() => { if (isOpen()) guard(); });
+  modals.forEach(m => observer.observe(m, { attributes: true, attributeFilter: ['class'] }));
+  window.addEventListener('popstate', () => { if (isOpen()) guard(); });
+
+  // 입력칸 밖에서 누른 백스페이스와 ESC 무시
+  document.addEventListener('keydown', e => {
+    if (!isOpen()) return;
+    const editable = e.target.closest && e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable="true"]');
+    if (e.key === 'Escape' || (e.key === 'Backspace' && !editable)) e.preventDefault();
+  }, true);
+
+  // 새로고침·탭 닫기 전에 한 번 확인
+  window.addEventListener('beforeunload', e => { if (isOpen()) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
 </body>
 </html>
